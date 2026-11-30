@@ -930,16 +930,9 @@ class _WelcomeState extends StatelessWidget {
               child: Text(l10n.nutritionConfigureProfile),
             ),
             const SizedBox(height: AppSpacing.x2),
-            OutlinedButton.icon(
-              onPressed: onAddFood,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.nutritionLogAddFood),
-            ),
-            const SizedBox(height: AppSpacing.x1),
-            OutlinedButton.icon(
-              onPressed: onLogEatingOut,
-              icon: const Icon(Icons.restaurant_outlined),
-              label: Text(l10n.nutritionEatingOutRegister),
+            _NutritionLoggingActions(
+              onAddFood: onAddFood,
+              onLogEatingOut: onLogEatingOut,
             ),
             TextButton(
               onPressed: onHistory,
@@ -1018,16 +1011,9 @@ class _NoSafePlan extends StatelessWidget {
             child: Text(context.l10n.nutritionEditPreferences),
           ),
           const SizedBox(height: AppSpacing.x2),
-          OutlinedButton.icon(
-            onPressed: onAddFood,
-            icon: const Icon(Icons.add_rounded),
-            label: Text(context.l10n.nutritionLogAddFood),
-          ),
-          const SizedBox(height: AppSpacing.x1),
-          OutlinedButton.icon(
-            onPressed: onLogEatingOut,
-            icon: const Icon(Icons.restaurant_outlined),
-            label: Text(context.l10n.nutritionEatingOutRegister),
+          _NutritionLoggingActions(
+            onAddFood: onAddFood,
+            onLogEatingOut: onLogEatingOut,
           ),
           TextButton(
             onPressed: onHistory,
@@ -1036,6 +1022,41 @@ class _NoSafePlan extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+class _NutritionLoggingActions extends StatelessWidget {
+  const _NutritionLoggingActions({
+    required this.onAddFood,
+    required this.onLogEatingOut,
+  });
+
+  final VoidCallback onAddFood;
+  final VoidCallback onLogEatingOut;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      FilledButton.icon(
+        style: FilledButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x3),
+        ),
+        onPressed: onAddFood,
+        icon: const Icon(Icons.add_rounded),
+        label: Text(context.l10n.nutritionLogAddFood),
+      ),
+      TextButton.icon(
+        style: TextButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x3),
+        ),
+        onPressed: onLogEatingOut,
+        icon: const Icon(Icons.restaurant_outlined),
+        label: Text(context.l10n.nutritionEatingOutRegister),
+      ),
+    ],
   );
 }
 
@@ -1120,24 +1141,9 @@ class _TodayTab extends StatelessWidget {
         if (showReviewPrompt) const SizedBox(height: AppSpacing.x3),
         _HydrationPanel(repository: hydrationRepository),
         const SizedBox(height: AppSpacing.x3),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Wrap(
-            spacing: AppSpacing.x2,
-            runSpacing: AppSpacing.x1,
-            children: [
-              OutlinedButton.icon(
-                onPressed: onAddFood,
-                icon: const Icon(Icons.add_rounded),
-                label: Text(context.l10n.nutritionLogAddFood),
-              ),
-              OutlinedButton.icon(
-                onPressed: onLogEatingOut,
-                icon: const Icon(Icons.restaurant_outlined),
-                label: Text(context.l10n.nutritionEatingOutRegister),
-              ),
-            ],
-          ),
+        _NutritionLoggingActions(
+          onAddFood: onAddFood,
+          onLogEatingOut: onLogEatingOut,
         ),
         const SizedBox(height: AppSpacing.x3),
         if (day.meals.isEmpty)

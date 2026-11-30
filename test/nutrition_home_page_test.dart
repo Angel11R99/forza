@@ -333,7 +333,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await _pumpUntilLoaded(tester);
 
-    await tester.tap(find.text('Date of birth'));
+    await tester.tap(find.byType(TextFormField).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
