@@ -21,6 +21,7 @@ import '../../../core/widgets/app_surface_card.dart';
 import '../../profile/models/profile_settings.dart';
 import '../../profile/views/nutrition_profile_page.dart';
 import 'nutrition_review_page.dart';
+import '../widgets/nutrition_meal_info_sheet.dart';
 import 'packaged_food_lookup_page.dart';
 
 const _packagedFoodLookupOption = '__packaged_food_lookup__';
@@ -3197,9 +3198,30 @@ class _MealCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            _localizedRecipe(context, meal),
-            style: Theme.of(context).textTheme.titleMedium,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  _localizedRecipe(context, meal),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              IconButton(
+                tooltip: context.l10n.nutritionMealInfoAction,
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  useSafeArea: true,
+                  isScrollControlled: true,
+                  builder: (_) => NutritionMealInfoSheet(
+                    meal: meal,
+                    catalog: catalog,
+                    hideCalorieMetrics: hideCalorieMetrics,
+                  ),
+                ),
+                icon: const Icon(Icons.info_outline_rounded),
+              ),
+            ],
           ),
           if (!hideCalorieMetrics && energy != null) ...[
             const SizedBox(height: AppSpacing.x1),

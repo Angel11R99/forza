@@ -3624,6 +3624,50 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nutritionNutrientSodium => 'Sodio (mg)';
 
   @override
+  String get nutritionNutrientCalcium => 'Calcio (mg)';
+
+  @override
+  String get nutritionNutrientIron => 'Hierro (mg)';
+
+  @override
+  String get nutritionNutrientPotassium => 'Potasio (mg)';
+
+  @override
+  String get nutritionNutrientVitaminC => 'Vitamina C (mg)';
+
+  @override
+  String get nutritionNutrientVitaminA => 'Vitamina A (µg)';
+
+  @override
+  String get nutritionNutrientVitaminB12 => 'Vitamina B12 (µg)';
+
+  @override
+  String get nutritionMealInfoAction => '¿Por qué esta comida?';
+
+  @override
+  String get nutritionMealRecommendationReason =>
+      'Se incluye porque es compatible con los filtros alimentarios guardados (si configuraste alguno) y forma parte de la rotación del catálogo. El planificador no la puntúa según tu objetivo de peso, entrenamiento ni una meta diaria de nutrientes.';
+
+  @override
+  String get nutritionMealIngredientDetails => 'Ingredientes y aporte estimado';
+
+  @override
+  String get nutritionMealTotal => 'Estimación total de esta comida';
+
+  @override
+  String get nutritionMealEstimateNote =>
+      'Los valores se calculan con los datos disponibles para cada alimento y la cantidad indicada. Los datos faltantes se omiten; no se infieren. Son estimaciones informativas, no metas ni consejo médico.';
+
+  @override
+  String get nutritionMealNoNutrientValues =>
+      'No hay valores de nutrientes disponibles para este alimento.';
+
+  @override
+  String nutritionMealSource(String source) {
+    return 'Abrir fuente: $source';
+  }
+
+  @override
   String get nutritionLogGrams => 'Cantidad en gramos';
 
   @override

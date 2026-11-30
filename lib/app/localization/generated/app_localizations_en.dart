@@ -3605,6 +3605,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionNutrientSodium => 'Sodium (mg)';
 
   @override
+  String get nutritionNutrientCalcium => 'Calcium (mg)';
+
+  @override
+  String get nutritionNutrientIron => 'Iron (mg)';
+
+  @override
+  String get nutritionNutrientPotassium => 'Potassium (mg)';
+
+  @override
+  String get nutritionNutrientVitaminC => 'Vitamin C (mg)';
+
+  @override
+  String get nutritionNutrientVitaminA => 'Vitamin A (µg)';
+
+  @override
+  String get nutritionNutrientVitaminB12 => 'Vitamin B12 (µg)';
+
+  @override
+  String get nutritionMealInfoAction => 'Why this meal?';
+
+  @override
+  String get nutritionMealRecommendationReason =>
+      'This meal is included because it matches your saved food filters (if you set any) and is part of the catalog rotation. The planner does not score it against your weight goal, workout, or a daily nutrient target.';
+
+  @override
+  String get nutritionMealIngredientDetails =>
+      'Ingredients and estimated contribution';
+
+  @override
+  String get nutritionMealTotal => 'Estimated total for this meal';
+
+  @override
+  String get nutritionMealEstimateNote =>
+      'Values use the available catalog data for each food and the listed amount. Missing data is omitted, not inferred. These are informational estimates, not targets or medical advice.';
+
+  @override
+  String get nutritionMealNoNutrientValues =>
+      'Nutrient values are unavailable for this food.';
+
+  @override
+  String nutritionMealSource(String source) {
+    return 'Open source: $source';
+  }
+
+  @override
   String get nutritionLogGrams => 'Amount in grams';
 
   @override
