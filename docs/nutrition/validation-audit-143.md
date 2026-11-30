@@ -1,6 +1,8 @@
 # Auditoría de validación del módulo de nutrición (#143)
 
-Fecha de esta revisión: 27 de noviembre de 2026.
+Fecha de esta revisión: 30 de noviembre de 2026. La evidencia automatizada indicada
+abajo corresponde a la ejecución registrada el 27 de noviembre; no se repitió
+durante esta actualización documental.
 
 ## Resultado
 
@@ -38,7 +40,7 @@ Estas pruebas son evidencia de comportamiento automatizado; no sustituyen prueba
 
 1. No existe revisión profesional identificable para los alimentos, recetas, porciones, ranking, alérgenos y salvaguardas. El catálogo marca disponibilidad/coste y alérgenos como desconocidos donde no están revisados; no convertir esos datos en afirmaciones de seguridad o disponibilidad. `NutritionTargetReadiness` conserva `professionalReviewRequired` y los objetivos cuantitativos permanecen nulos.
 2. La selección incluida de USDA es una base general offline, no cobertura nacional/local validada. La redistribución de las tablas nacionales candidatas sigue pendiente de licencia; véase [catalog-sources.md](catalog-sources.md).
-3. Los criterios de integración/persistencia de planes, historial, tendencias y otros datos nutricionales dependen de #142 y #144–#152. No afirmar sincronización completa de esos tipos hasta probar sus migraciones, conflictos, exportación y borrado.
+3. Los criterios de integración/persistencia de planes, historial, tendencias y otros datos nutricionales dependen de #142 y #144–#152. La auditoría de #142 encontró que hidratación se guarda en `SharedPreferences`, mientras recetas privadas, favoritos y revisiones no entran al respaldo actual; véase [persistence-privacy-audit-142.md](persistence-privacy-audit-142.md). No afirmar sincronización completa de esos tipos hasta probar sus migraciones, conflictos, exportación y borrado.
 4. No se ejecutaron flujos manuales exhaustivos de invitado/cuenta y cambio de cuenta en Android/iOS, reproducción offline tras reinstalación, permisos de salud, navegación/teclado, ni captura comparativa visual. Requieren ampliar escenarios y evidencia antes de release.
 5. AGP 9.1.1 y Kotlin Gradle Plugin 2.4.10 compilan, pero Flutter 3.50.1 avisa que versiones futuras exigirán AGP 9.3.1 y Kotlin 2.4.20 o superior. Planificar esa actualización en una tarea separada.
 
