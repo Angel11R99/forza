@@ -414,8 +414,17 @@ class NutritionCatalog {
         );
   }
 
-  List<NutritionCatalogFood> search(String query) =>
-      List.unmodifiable(foods.where((food) => food.matches(query)));
+  List<NutritionCatalogFood> search(
+    String query, {
+    DietaryPattern? dietaryPattern,
+  }) => List.unmodifiable(
+    foods.where(
+      (food) =>
+          food.matches(query) &&
+          (dietaryPattern == null ||
+              food.dietaryPatterns.contains(dietaryPattern)),
+    ),
+  );
 }
 
 Set<DietaryPattern> _dietaryPatterns(Object? value) {
@@ -439,11 +448,25 @@ String _normalize(String value) => value
     .trim()
     .toLowerCase()
     .replaceAll('á', 'a')
+    .replaceAll('à', 'a')
+    .replaceAll('ä', 'a')
+    .replaceAll('â', 'a')
     .replaceAll('é', 'e')
+    .replaceAll('è', 'e')
+    .replaceAll('ë', 'e')
+    .replaceAll('ê', 'e')
     .replaceAll('í', 'i')
+    .replaceAll('ì', 'i')
+    .replaceAll('ï', 'i')
+    .replaceAll('î', 'i')
     .replaceAll('ó', 'o')
+    .replaceAll('ò', 'o')
+    .replaceAll('ö', 'o')
+    .replaceAll('ô', 'o')
     .replaceAll('ú', 'u')
+    .replaceAll('ù', 'u')
     .replaceAll('ü', 'u')
+    .replaceAll('û', 'u')
     .replaceAll('ñ', 'n');
 
 Map<String, Object?> _objectMap(Object? value) {
