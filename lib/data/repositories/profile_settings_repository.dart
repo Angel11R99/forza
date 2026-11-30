@@ -45,6 +45,8 @@ class ProfileSettingsRepository {
   static const _syncEnabledKeyPrefix = 'profile_cloud_sync_enabled_';
   static const _pendingSyncKeyPrefix = 'profile_cloud_sync_pending_';
   static const _syncFrequencyKeyPrefix = 'profile_cloud_sync_frequency_';
+  static const _syncConsentPromptedKeyPrefix =
+      'profile_cloud_sync_consent_prompted_';
   static const _nutritionSyncConsentKeyPrefix =
       'profile_cloud_sync_nutrition_consent_';
   static const _displayNameKeyPrefix = 'profile_display_name_';
@@ -133,6 +135,13 @@ class ProfileSettingsRepository {
 
   Future<bool> isCloudSyncEnabled(String uid) async =>
       (await _storage.read(_uidKey(_syncEnabledKeyPrefix, uid))) == 'true';
+
+  Future<bool> hasPromptedForCloudSyncConsent(String uid) async =>
+      (await _storage.read(_uidKey(_syncConsentPromptedKeyPrefix, uid))) ==
+      'true';
+
+  Future<void> markCloudSyncConsentPrompted(String uid) =>
+      _storage.write(_uidKey(_syncConsentPromptedKeyPrefix, uid), 'true');
 
   Future<void> setCloudSyncEnabled(String uid, bool enabled) async {
     await _storage.write(_uidKey(_syncEnabledKeyPrefix, uid), '$enabled');

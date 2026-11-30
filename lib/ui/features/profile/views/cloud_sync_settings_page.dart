@@ -281,6 +281,21 @@ class _CloudSyncSettingsPageState extends State<CloudSyncSettingsPage> {
     setState(() => _busy = true);
     try {
       await widget.service.retryNow();
+      if (!mounted) return;
+      switch (widget.service.status.phase) {
+        case CloudSyncPhase.synced:
+          AppFeedback.success(context.l10n.cloudSyncStatusSynced);
+          break;
+        case CloudSyncPhase.failed:
+        case CloudSyncPhase.offline:
+          AppFeedback.error(_statusLabel(context));
+          break;
+        case CloudSyncPhase.signedOut:
+        case CloudSyncPhase.consentRequired:
+        case CloudSyncPhase.syncing:
+        case CloudSyncPhase.pending:
+          break;
+      }
     } on Object {
       if (mounted) _showFailure(context.l10n.cloudSyncStatusFailed);
     } finally {
