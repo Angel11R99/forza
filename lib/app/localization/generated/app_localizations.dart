@@ -4446,6 +4446,72 @@ abstract class AppLocalizations {
   /// **'Exercises · {count}'**
   String progressExerciseHeading(Object count);
 
+  /// No description provided for @nutritionProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition · last 7 days'**
+  String get nutritionProgressTitle;
+
+  /// No description provided for @nutritionProgressRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get nutritionProgressRefresh;
+
+  /// No description provided for @nutritionProgressEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no food logs in this period. This does not mean you did not eat.'**
+  String get nutritionProgressEmpty;
+
+  /// No description provided for @nutritionProgressSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items logged on {days} days'**
+  String nutritionProgressSummary(Object count, Object days);
+
+  /// No description provided for @nutritionProgressNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs'**
+  String get nutritionProgressNoEntries;
+
+  /// No description provided for @nutritionProgressItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items logged'**
+  String nutritionProgressItemCount(Object count);
+
+  /// No description provided for @nutritionProgressEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'≈{energy} estimated kcal'**
+  String nutritionProgressEnergy(Object energy);
+
+  /// No description provided for @nutritionProgressEnergyPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'≥{energy} estimated kcal; some data is missing'**
+  String nutritionProgressEnergyPartial(Object energy);
+
+  /// No description provided for @nutritionProgressEnergyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete estimate'**
+  String get nutritionProgressEnergyUnknown;
+
+  /// No description provided for @nutritionProgressSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and training are shown separately; no causal link is inferred.'**
+  String get nutritionProgressSeparate;
+
+  /// No description provided for @nutritionProgressLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load food history.'**
+  String get nutritionProgressLoadError;
+
   /// No description provided for @progressStrengthEvolution.
   ///
   /// In en, this message translates to:

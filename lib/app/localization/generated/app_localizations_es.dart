@@ -2586,6 +2586,50 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get nutritionProgressTitle => 'Nutrición · últimos 7 días';
+
+  @override
+  String get nutritionProgressRefresh => 'Actualizar';
+
+  @override
+  String get nutritionProgressEmpty =>
+      'No hay registros de alimentos en este periodo. Eso no significa que no hayas comido.';
+
+  @override
+  String nutritionProgressSummary(Object count, Object days) {
+    return '$count elementos registrados en $days días con registros';
+  }
+
+  @override
+  String get nutritionProgressNoEntries => 'Sin registros';
+
+  @override
+  String nutritionProgressItemCount(Object count) {
+    return '$count elementos registrados';
+  }
+
+  @override
+  String nutritionProgressEnergy(Object energy) {
+    return '≈$energy kcal estimadas';
+  }
+
+  @override
+  String nutritionProgressEnergyPartial(Object energy) {
+    return '≥$energy kcal estimadas; faltan datos';
+  }
+
+  @override
+  String get nutritionProgressEnergyUnknown => 'Estimación incompleta';
+
+  @override
+  String get nutritionProgressSeparate =>
+      'Alimentación y entrenamiento se muestran por separado; no se infiere una relación causal.';
+
+  @override
+  String get nutritionProgressLoadError =>
+      'No se pudo cargar el historial de alimentación.';
+
+  @override
   String get progressStrengthEvolution => 'Evolución de fuerza';
 
   @override
