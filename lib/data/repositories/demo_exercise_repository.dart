@@ -107,21 +107,42 @@ class DemoExerciseRepository implements ExerciseRepository {
 
   @override
   List<Exercise> alternativesFor(Exercise exercise) {
-    final byId = exercise.alternativeIds
+    final declared = exercise.alternativeIds
         .map(findById)
         .whereType<Exercise>()
+        .where((candidate) => _preservesTrainingIntent(exercise, candidate))
         .toList(growable: false);
-    if (byId.isNotEmpty) return byId;
+    if (declared.isNotEmpty) return declared.take(12).toList(growable: false);
 
     return _loadedEntries
-        .where(
-          (candidate) =>
-              candidate.id != exercise.id &&
-              candidate.muscleGroup == exercise.muscleGroup,
-        )
+        .where((candidate) => _preservesTrainingIntent(exercise, candidate))
         .take(12)
         .toList(growable: false);
   }
+}
+
+bool _preservesTrainingIntent(Exercise original, Exercise candidate) {
+  if (candidate.id == original.id ||
+      candidate.muscleGroup != original.muscleGroup) {
+    return false;
+  }
+  final originalTarget = _foldTarget(original.target);
+  final candidateTarget = _foldTarget(candidate.target);
+  return originalTarget == null ||
+      candidateTarget == null ||
+      originalTarget == candidateTarget;
+}
+
+String? _foldTarget(String? target) {
+  final value = target?.trim().toLowerCase();
+  if (value == null || value.isEmpty) return null;
+  return value
+      .replaceAll(RegExp('[áàäâ]'), 'a')
+      .replaceAll(RegExp('[éèëê]'), 'e')
+      .replaceAll(RegExp('[íìïî]'), 'i')
+      .replaceAll(RegExp('[óòöô]'), 'o')
+      .replaceAll(RegExp('[úùüû]'), 'u')
+      .replaceAll('ñ', 'n');
 }
 
 String _foldForSearch(String value) => value
