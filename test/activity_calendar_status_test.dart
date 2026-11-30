@@ -128,6 +128,74 @@ void main() {
     expect(find.text('Detalle del día'), findsOneWidget);
   });
 
+  testWidgets('calendar does not invent sessions outside its saved horizon', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final today = DateTime.now();
+    final mondayOnly = TrainingSettings(trainingDays: {DateTime.monday});
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        home: Scaffold(
+          body: ActivityView(
+            settings: mondayOnly,
+            records: const [],
+            onWorkoutCompleted: (_) async {},
+            onSessionClosed: () async {},
+            workoutLogRepository: WorkoutLogRepository(database: database),
+            scheduledSessions: const [],
+            onRescheduleSession: (_, _) async => false,
+            onSessionStarted: (_) async => false,
+            onSkipSession: (_) async => false,
+            onUndoSkipSession: (_) async => false,
+          ),
+        ),
+      ),
+    );
+
+    final previousMonday = today.subtract(const Duration(days: 7));
+    if (previousMonday.month != today.month ||
+        previousMonday.year != today.year) {
+      await tester.tap(find.byTooltip('Mes anterior'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('${previousMonday.day}'));
+    await tester.pumpAndSettle();
+    expect(find.text('Día de recuperación'), findsOneWidget);
+    expect(find.text('Cuerpo completo'), findsNothing);
+
+    final farFuture = DateTime(today.year, today.month + 5, 1);
+    var firstMonday = farFuture;
+    while (firstMonday.weekday != DateTime.monday) {
+      firstMonday = firstMonday.add(const Duration(days: 1));
+    }
+    var visibleMonth = DateTime(previousMonday.year, previousMonday.month);
+    final futureMonth = DateTime(firstMonday.year, firstMonday.month);
+    while (visibleMonth.isBefore(futureMonth)) {
+      await tester.tap(find.byTooltip('Mes siguiente'));
+      await tester.pumpAndSettle();
+      visibleMonth = DateTime(visibleMonth.year, visibleMonth.month + 1);
+    }
+    await tester.tap(find.text('${firstMonday.day}'));
+    await tester.pumpAndSettle();
+    expect(find.text('Día de recuperación'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('external workout registration asks before saving', (
     tester,
   ) async {

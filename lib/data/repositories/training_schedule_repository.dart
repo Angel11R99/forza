@@ -12,6 +12,7 @@ class TrainingScheduleRepository {
 
   final db.AppDatabase database;
   static const _builder = TrainingPlanBuilder();
+  static const defaultDaysAhead = 120;
 
   Future<List<ScheduledTrainingSession>> load() async {
     final rows = await (database.select(
@@ -23,7 +24,7 @@ class TrainingScheduleRepository {
   Future<void> ensureUpcoming(
     TrainingSettings settings, {
     required DateTime from,
-    int daysAhead = 120,
+    int daysAhead = defaultDaysAhead,
   }) async {
     final start = _dateOnly(from);
     final weekdays = settings.trainingDays.toList()..sort();

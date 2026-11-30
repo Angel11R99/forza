@@ -16,6 +16,7 @@ import '../../profile/models/profile_settings.dart';
 import '../../../../domain/use_cases/training_plan_builder.dart';
 import '../../../../domain/models/workout_record.dart';
 import '../../../../data/repositories/workout_log_repository.dart';
+import '../../../../data/repositories/training_schedule_repository.dart';
 import '../../../../domain/models/scheduled_training_session.dart';
 import '../../../../app/localization/localization_extensions.dart';
 import '../../../core/feedback/app_feedback.dart';
@@ -490,6 +491,18 @@ class _ActivityViewState extends State<ActivityView> {
       return null;
     }
 
+    // The weekly plan only supplies a fallback while the persisted agenda is
+    // authoritative: infer missing upcoming entries inside its horizon, never
+    // historical sessions or dates the user cannot have scheduled yet.
+    final today = _dateOnly(DateTime.now());
+    final lastSchedulableDate = today.add(
+      const Duration(days: TrainingScheduleRepository.defaultDaysAhead),
+    );
+    if (normalizedDate.isBefore(today) ||
+        normalizedDate.isAfter(lastSchedulableDate)) {
+      return null;
+    }
+
     final plannedSessions = _planBuilder
         .buildWeek(
           trainingDays: widget.settings.trainingDays,
@@ -537,6 +550,9 @@ class _ActivityViewState extends State<ActivityView> {
     }
     final saved = _scheduledForDate(date)?.plannedSession;
     if (saved != null) return saved.exercises;
+    // A legacy workout without a saved plan snapshot still has real recorded
+    // exercises, but the current plan cannot safely stand in for its old plan.
+    if (record != null) return const [];
     return _planBuilder
             .buildWeek(
               trainingDays: widget.settings.trainingDays,
