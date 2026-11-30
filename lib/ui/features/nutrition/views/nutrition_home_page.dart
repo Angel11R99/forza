@@ -2781,6 +2781,7 @@ class _MealCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final energy = meal.nutrients['energyKcal'];
     return AppSurfaceCard(
+      expand: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
