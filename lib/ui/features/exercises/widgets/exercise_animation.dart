@@ -209,8 +209,7 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
               constraints.maxWidth,
               constraints.maxHeight,
             );
-            // Keep a small, even inset so SVG paint never reaches the card
-            // edge; the asset cleanup removes isolated source marks there.
+            // Keep a small, even inset around the exercise artwork.
             final horizontalInset = shortestSide.isFinite
                 ? (shortestSide * 0.04).clamp(2.0, 8.0).toDouble()
                 : 8.0;
@@ -228,8 +227,12 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
                           ? SvgPicture.asset(
                               frame,
                               fit: BoxFit.contain,
-                              allowDrawingOutsideViewBox: true,
-                              clipBehavior: Clip.none,
+                              // Each imported frame has a stable viewBox. Let
+                              // it bound its own paint so stray paths outside
+                              // that frame cannot appear at a different edge
+                              // as the animation advances.
+                              allowDrawingOutsideViewBox: false,
+                              clipBehavior: Clip.hardEdge,
                               colorFilter: ColorFilter.mode(
                                 context.appColors.textPrimary,
                                 BlendMode.srcIn,

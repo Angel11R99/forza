@@ -71,8 +71,8 @@ void main() {
       expect(svgFinder, findsOneWidget);
       final picture = tester.widget<SvgPicture>(svgFinder);
       expect(picture.fit, BoxFit.contain);
-      expect(picture.allowDrawingOutsideViewBox, isTrue);
-      expect(picture.clipBehavior, Clip.none);
+      expect(picture.allowDrawingOutsideViewBox, isFalse);
+      expect(picture.clipBehavior, Clip.hardEdge);
 
       final surfaceFinder = find.ancestor(
         of: svgFinder,
