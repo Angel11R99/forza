@@ -5,6 +5,7 @@
 - El repaso aparece en Nutrición después de 14 días sin revisión. Se puede abrir manualmente desde Nutrición o desde Progreso.
 - La frecuencia puede cambiarse a 2 o 4 semanas, posponerse por 7 días o desactivarse. Los cambios del perfil después de una revisión vuelven a habilitar la sugerencia; durante el aplazamiento se respeta la fecha elegida.
 - Energía, apetito, facilidad de recetas, acceso a alimentos, recuperación y rendimiento son preguntas opcionales. Las respuestas se guardan localmente; no se envían a la nube ni se usan para ajustar el plan de forma automática.
+- La revisión se guarda en `SharedPreferences` (`nutrition_review_v1`) y no forma parte del respaldo JSON actual. Por eso, al reinstalar o cambiar de dispositivo puede reiniciarse la fecha/frecuencia y perderse el feedback; esto es coherente con el carácter local actual, pero debe decidirse explícitamente antes de prometer continuidad entre dispositivos. El inventario de respaldo y consentimiento está en [persistence-privacy-audit-142.md](persistence-privacy-audit-142.md).
 - Editar preferencias desde el repaso abre el perfil como borrador. El plan se vuelve a generar para una vista previa; el perfil y el plan actual no se guardan hasta que la persona acepta. Si el catálogo no puede formar un menú compatible, no se permite aplicar esa propuesta.
 - Mantener el plan cierra el repaso sin cambiar el perfil ni el historial. Al aceptar una versión nueva, el ID del plan incluye la versión del perfil; los registros de comidas previos se conservan.
 
