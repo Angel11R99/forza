@@ -25,10 +25,30 @@ de los tokens globales `AppSpacing` y `InputDecorationTheme`.
   del nombre ahora usa el espacio semántico `formHelp` en lugar del espacio
   mínimo `x1`.
 
-## Validación pendiente
+## Superficies de entrada revisadas
 
-La auditoría de código fuente no equivale a revisión visual. Siguen pendientes
-capturas comparativas y validación en Android e iOS, tamaños de pantalla,
-temas, idiomas, texto ampliado, teclado, scroll, SafeArea y lectores de pantalla
-antes de cerrar #168. Las alturas de botones o visualizaciones con contenido
-variable también requieren contraste visual con texto ampliado.
+La pasada estática cubre la edición del plan y el registro de series durante el
+entrenamiento; búsqueda y filtros de Ejercicios; calendario y reprogramación en
+Actividad; medidas y objetivos en Progreso; nombre, ajustes, perfil nutricional
+y permisos de salud en Perfil; y registro de comidas, cantidades, hidratación,
+recetas propias y código de barras en Nutrición. Los datos numéricos usan tipos
+de teclado y unidades acordes al dato; los formularios editables tienen etiquetas
+y validación donde el campo es obligatorio. Los buscadores conservan una pista
+visible de búsqueda; los controles de fecha y selección no se implementan como
+campos de texto.
+
+## Verificación del 30-11-2026
+
+La inspección manual en Flutter Web recorrió Perfil > Nutrición y el editor de
+metas de Progreso, junto con Inicio y Actividad, en un viewport de 428 × 760 con
+tema oscuro. Los campos numéricos muestran teclado/tipo esperado y unidad, las
+etiquetas continúan asociadas a sus valores y las ayudas se envuelven sin
+recortes en las capturas observadas. La suite Flutter y
+`flutter analyze --fatal-infos` pasan.
+
+Esta pasada no cubrió cada campo, diálogo y estado en ambos temas ni tamaños.
+Siguen pendientes capturas comparativas y validación en Android/iOS, 320 dp,
+tablet, texto 2×, orientación, teclado, scroll, SafeArea y lectores de pantalla.
+No hay emulador Android ni Xcode/iOS en este entorno; el build nativo Windows se
+detiene por falta de ATL (`atlbase.h`). No se declara #168 validado en todos los
+criterios.

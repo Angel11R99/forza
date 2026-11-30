@@ -37,11 +37,13 @@ en filas, cuadrículas y controles compactos. La prueba
 `test/app_surface_card_layout_test.dart` verifica tanto el ancho completo bajo
 una restricción finita de 320 dp como el ancho natural por defecto.
 
-La comprobación visual en Android/iOS, 320 dp, tablet, texto 2×, orientación,
-temas e idiomas permanece pendiente; este entorno no aporta emulador Android ni
-Xcode/iOS. La suite completa se ejecutó: el análisis global pasa, pero hay
-14 pruebas fallaron en otros flujos (incluidos accesibilidad del shell,
-persistencia/backup, evolución corporal y varios casos de Nutrición); el test
-de `ProgressView` y los tests focalizados de Inicio, Actividad, Perfil,
-onboarding, catálogo de ejercicios y `AppSurfaceCard` pasaron. El análisis global
-`flutter analyze --fatal-infos` pasó. No se afirma validación visual completa.
+La inspección manual del 30-11-2026 cubrió Inicio, Actividad, Progreso y Perfil
+en Flutter Web (viewport observado de 428 × 760, tema oscuro del dispositivo).
+No se observaron desbordamientos en esas vistas. La suite completa terminó con
+todos los casos aprobados; `flutter analyze --fatal-infos` también pasa.
+
+Siguen pendientes la comparación visual con capturas de Android/iOS, 320 dp,
+tablet, texto 2×, orientación y todos los módulos/estados. Este entorno no tiene
+un emulador Android ni Xcode/iOS; el build nativo Windows no está disponible
+porque falta ATL (`atlbase.h`). La inspección web parcial no se considera
+validación visual completa.
