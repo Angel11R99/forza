@@ -8,6 +8,32 @@ La sincronización está apagada por defecto. Iniciar sesión solo crea la sesi�
 
 Una vez aceptada, la app escribe en `users/{uid}/sync/current`. El manifiesto apunta a una instantánea dividida en fragmentos; al confirmar una nueva instantánea se eliminan los fragmentos anteriores. La copia incluye plan y preferencias de entrenamiento, agenda, sesiones e historial, objetivos, medidas, sesión activa, apariencia, idioma, ajustes de perfil, notificaciones y privacidad.
 
+## Diagnóstico: inicio de sesión sin copia de entrenamientos (#161)
+
+El documento `users/{uid}` confirma la identidad, pero no confirma que se haya
+activado la copia. Para diagnosticar un reporte, registrar de forma privada la
+versión instalada, UID de la cuenta activa, consentimiento de copia, frecuencia
+seleccionada y estado/última sincronización que muestra Perfil > Sincronización.
+No publicar UID, correo ni datos de sesiones en issues o capturas.
+
+- Sin consentimiento, el estado esperado es «desactivada» y no se crea el
+  manifiesto `users/{uid}/sync/current`; los datos siguen en Drift.
+- Con consentimiento, al terminar una sesión y frecuencia «al detectar
+  cambios», el estado pasa a pendiente y luego sincronizado. Verificar en
+  Firestore que el manifiesto `current` apunte a `snapshots/{snapshotId}/chunks`
+  y que el contenido exportado incluya la sesión y sus series.
+- Si permanece pendiente/fallida, guardar el código de error de Firebase y
+  revisar las reglas desplegadas del proyecto `forza-6cd98`. No atribuir el
+  problema solo a permisos o consentimiento hasta completar estos pasos.
+- Para comprobar recuperación, usar la acción «Sincronizar ahora» tras volver
+  la conexión. No borrar documentos, reinstalar ni cambiar de cuenta antes de
+  exportar una copia local.
+
+El reporte original de #161 no registró el consentimiento, la frecuencia ni la
+versión instalada. Por eso todavía no se puede atribuir una causa raíz ni
+afirmar que esté reproducido; completar esta captura de diagnóstico en una
+prueba autorizada antes de cerrar la issue.
+
 La combinación compara la copia local y la nube con la última instantánea común guardada en Drift. Los cambios locales ganan cuando ambos dispositivos editaron el mismo valor. Una eliminación de uno de los lados se propaga si el otro no modificó ese registro desde la base común. Las copias locales se separan por UID; al cambiar de cuenta, la app guarda el espacio local de la cuenta anterior y abre el espacio de la nueva identidad antes de sincronizar. El estado pendiente y la fecha de la última sincronización se conservan localmente; los fallos reintentan con espera creciente hasta cinco minutos, y se reintenta al abrir o volver a la app.
 
 ## Modelo y validación local
