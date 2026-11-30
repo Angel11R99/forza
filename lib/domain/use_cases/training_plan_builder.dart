@@ -264,22 +264,45 @@ class TrainingPlanBuilder {
     final days = trainingDays.toList()..sort();
     return [
       for (var index = 0; index < days.length; index++)
-        PlannedTrainingSession(
+        _buildPlannedSession(
           weekday: days[index],
-          title: _sessionTitle(index, days.length),
-          focus: _sessionFocus(index, days.length),
-          durationMinutes: sessionMinutes,
-          exercises: buildSession(
-            sessionIndex: index,
-            trainingDaysPerWeek: days.length,
-            sessionMinutes: sessionMinutes,
-            goal: goal,
-            experience: experience,
-            equipment: equipment,
-            avoidedExerciseIds: avoidedExerciseIds,
-          ),
+          sessionIndex: index,
+          sessionsPerWeek: days.length,
+          sessionMinutes: sessionMinutes,
+          goal: goal,
+          experience: experience,
+          equipment: equipment,
+          avoidedExerciseIds: avoidedExerciseIds,
         ),
     ];
+  }
+
+  PlannedTrainingSession _buildPlannedSession({
+    required int weekday,
+    required int sessionIndex,
+    required int sessionsPerWeek,
+    required int sessionMinutes,
+    required String goal,
+    required String experience,
+    required Set<String> equipment,
+    required Set<String> avoidedExerciseIds,
+  }) {
+    final exercises = buildSession(
+      sessionIndex: sessionIndex,
+      trainingDaysPerWeek: sessionsPerWeek,
+      sessionMinutes: sessionMinutes,
+      goal: goal,
+      experience: experience,
+      equipment: equipment,
+      avoidedExerciseIds: avoidedExerciseIds,
+    );
+    return PlannedTrainingSession(
+      weekday: weekday,
+      title: _sessionTitle(sessionIndex, sessionsPerWeek),
+      focus: _sessionFocus(exercises),
+      durationMinutes: sessionMinutes,
+      exercises: exercises,
+    );
   }
 
   List<PlannedExercise> buildSession({
@@ -361,12 +384,24 @@ class TrainingPlanBuilder {
       ? 'Tren superior'
       : 'Tren inferior';
 
-  static String _sessionFocus(int index, int sessionsPerWeek) =>
-      sessionsPerWeek <= 3
-      ? 'Rutina de cuerpo completo'
-      : index.isEven
-      ? 'Pecho, espalda y hombros'
-      : 'Piernas y core';
+  static String _sessionFocus(List<PlannedExercise> exercises) {
+    const groupOrder = [
+      'Pecho',
+      'Espalda',
+      'Hombros',
+      'Piernas',
+      'Glúteos',
+      'Core',
+    ];
+    final selectedGroups = exercises.map((exercise) => exercise.focus).toSet();
+    final actualGroups = [
+      ...groupOrder.where(selectedGroups.contains),
+      ...selectedGroups.difference(groupOrder.toSet()).toList()..sort(),
+    ];
+    return actualGroups.isEmpty
+        ? 'Sin ejercicios compatibles'
+        : actualGroups.join(', ');
+  }
 
   static bool _belongsToSession(String focus, int sessionIndex) {
     final upper = const {'Pecho', 'Espalda', 'Hombros'};

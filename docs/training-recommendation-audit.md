@@ -17,6 +17,11 @@
   actual no se reprodujo el caso piernas → hombros. El informe original no
   incluye ejercicio, configuración, versión ni pasos, así que no se puede
   atribuir esa observación al constructor o a la sustitución.
+- El resumen de enfoque que se guarda para una sesión generada ahora se deriva
+  de los grupos musculares de sus ejercicios elegidos. Antes se guardaban tres
+  etiquetas genéricas de split, incluso cuando el subconjunto rotado no
+  contenía todos esos grupos. Esto mejora la explicación del calendario, pero
+  no demuestra cobertura semanal ni valida la prescripción.
 
 ## Estado
 
