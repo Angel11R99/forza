@@ -76,6 +76,7 @@ class _AppScaffoldState extends State<AppScaffold>
   bool _isOpeningFirstRun = false;
   bool _firstRunSetupScheduled = false;
   bool _cloudConsentPromptOpen = false;
+  String? _lastAccountId;
   AppPreferences _preferences = const AppPreferences();
   Locale? _notificationLocale;
   Timer? _reminderRolloverTimer;
@@ -117,6 +118,8 @@ class _AppScaffoldState extends State<AppScaffold>
     _accountAuthViewModel =
         widget.accountAuthViewModel ??
         AccountAuthViewModel(repository: GoogleAccountAuthRepository());
+    _lastAccountId = _accountAuthViewModel.account?.providerUserId;
+    _accountAuthViewModel.addListener(_onAccountIdentityChanged);
     _workoutReminderRepository =
         widget.workoutReminderRepository ??
         WorkoutReminderRepository(onNotificationTap: _handleNotificationTap);
@@ -181,6 +184,7 @@ class _AppScaffoldState extends State<AppScaffold>
     _cloudSyncService
       ?..removeListener(_onCloudSyncStatusChanged)
       ..dispose();
+    _accountAuthViewModel.removeListener(_onAccountIdentityChanged);
     _moduleController
       ..removeStatusListener(_onModuleTransitionStatus)
       ..dispose();
@@ -397,6 +401,13 @@ class _AppScaffoldState extends State<AppScaffold>
     if (_cloudSyncService?.status.phase == CloudSyncPhase.consentRequired) {
       unawaited(_maybePromptForCloudSyncConsent());
     }
+  }
+
+  void _onAccountIdentityChanged() {
+    final nextAccountId = _accountAuthViewModel.account?.providerUserId;
+    if (nextAccountId == _lastAccountId) return;
+    AppFeedback.clear();
+    _lastAccountId = nextAccountId;
   }
 
   Future<void> _maybePromptForCloudSyncConsent() async {
