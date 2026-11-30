@@ -237,6 +237,24 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       ],
                       onChanged: (value) => setState(() => _goal = value),
                     ),
+                    const SizedBox(height: AppSpacing.formHelp),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 18,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: AppSpacing.x2),
+                        Expanded(
+                          child: Text(
+                            l10n.nutritionTargetNotice,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: AppSpacing.formField),
                     DropdownButtonFormField<DietaryPattern>(
                       initialValue: _diet,

@@ -379,6 +379,7 @@
   "nutritionProfileDiet": "Eating pattern",
   "nutritionProfileGoal": "Nutrition goal",
   "nutritionProfileGoalUnset": "Not set",
+  "nutritionTargetNotice": "FORZA does not calculate daily calorie or nutrient targets yet. Menu quantities are informational estimates, not a prescription.",
   "nutritionGoalWellbeing": "General wellbeing",
   "nutritionGoalTraining": "Support my training",
   "nutritionGoalGain": "Gain weight",
