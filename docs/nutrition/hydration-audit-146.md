@@ -6,6 +6,7 @@
 - Registro rápido con vaso y botella configurables, cantidad manual por tipo de bebida y visualización en ml/L. La meta diaria es opcional; no se propone un objetivo universal ni se estima agua desde alimentos.
 - Historial local por fecha con edición de volumen/fecha, eliminación y deshacer. Las escrituras se serializan para evitar perder registros en toques rápidos. La pantalla distingue un día sin datos de un valor cero.
 - Respaldo/restauración dentro del consentimiento de Nutrición. El filtro de sincronización elimina también la hidratación si ese consentimiento no está activo; una copia antigua sin datos de hidratación no borra datos nutricionales locales.
+- La persistencia actual todavía usa `SharedPreferences` (`nutrition_hydration_v1`), no Drift. La auditoría de privacidad #142 registró esta diferencia frente al criterio de migración SQLite y dejó pendiente trasladar el almacenamiento con migración versionada y preservar los datos existentes. El respaldo JSON funciona, pero no sustituye la migración local solicitada.
 - Copys ES/EN, tema claro/oscuro, controles con etiquetas y objetivos táctiles nativos de al menos 48 dp.
 
 ## Comprobaciones
