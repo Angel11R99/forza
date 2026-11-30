@@ -3336,6 +3336,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionShoppingEmpty => 'Your shopping list is empty.';
 
   @override
+  String get nutritionEatingOutRegister => 'Log a meal eaten out';
+
+  @override
+  String get nutritionEatingOutTitle => 'Meal eaten away from home';
+
+  @override
+  String get nutritionEatingOutDescription =>
+      'Record what you ate. Leave nutrition information blank if you do not know it; it will not be calculated or presented as exact.';
+
+  @override
+  String get nutritionEatingOutName => 'Meal description';
+
+  @override
+  String get nutritionEatingOutEnergy => 'Approximate calories (optional)';
+
+  @override
+  String get nutritionEatingOutEnergyHint =>
+      'Saved only when you enter your own estimate.';
+
+  @override
+  String get nutritionEatingOutSafety =>
+      'Ask the establishment about ingredients and allergen cross-contact. FORZA cannot guarantee a dish is safe.';
+
+  @override
+  String get nutritionEatingOutInvalid =>
+      'Check the description and enter an estimate from 1 to 10,000 kcal.';
+
+  @override
+  String get nutritionEatingOutSaveError => 'Could not save the meal.';
+
+  @override
   String get nutritionLoadError =>
       'We couldn’t load the meal catalog. Check local storage and try again.';
 

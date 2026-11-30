@@ -299,6 +299,36 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
     }
   }
 
+  Future<void> _logEatingOut() async {
+    final result = await showDialog<({String description, double? energyKcal})>(
+      context: context,
+      builder: (_) => const _EatingOutLogDialog(),
+    );
+    if (result == null || !mounted) return;
+    final now = DateTime.now();
+    final entry = MealEntry(
+      id: 'manual:outside:${now.microsecondsSinceEpoch}',
+      dateTime: now,
+      foodId: 'outside:${now.microsecondsSinceEpoch}',
+      notes: result.description,
+      type: MealEntryType.manual,
+      nutrientEstimates: Map.unmodifiable({
+        for (final code in nutritionNutrientCodes.keys)
+          code: code == 'energyKcal' ? result.energyKcal : null,
+      }),
+      sourceSnapshot: const {
+        'entryMode': 'eating_out',
+        'estimateSource': 'user_entered_or_unknown',
+      },
+    );
+    try {
+      await _mealLogRepository.save(entry);
+      if (mounted) setState(() => _entries = [entry, ..._entries]);
+    } on Object {
+      if (mounted) AppFeedback.error(context.l10n.nutritionEatingOutSaveError);
+    }
+  }
+
   Future<void> _addPackagedFood() async {
     final product = await Navigator.of(context).push<PackagedFoodProduct>(
       MaterialPageRoute<PackagedFoodProduct>(
@@ -631,6 +661,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
             ? _WelcomeState(
                 onConfigure: _editProfile,
                 onAddFood: _addFood,
+                onLogEatingOut: _logEatingOut,
                 onHistory: () => setState(() => _showingHistory = true),
                 hydrationRepository: _hydrationRepository,
               )
@@ -646,6 +677,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       return _NoSafePlan(
         onEdit: _editProfile,
         onAddFood: _addFood,
+        onLogEatingOut: _logEatingOut,
         onHistory: () => setState(() => _showingHistory = true),
         hydrationRepository: _hydrationRepository,
       );
@@ -716,6 +748,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
                   onAdjustEntry: _adjustEntry,
                   onDeleteEntry: _deleteEntry,
                   onAddFood: _addFood,
+                  onLogEatingOut: _logEatingOut,
                   hydrationRepository: _hydrationRepository,
                   showReviewPrompt: _reviewDue,
                   onReview: _openReview,
@@ -758,12 +791,14 @@ class _WelcomeState extends StatelessWidget {
   const _WelcomeState({
     required this.onConfigure,
     required this.onAddFood,
+    required this.onLogEatingOut,
     required this.onHistory,
     required this.hydrationRepository,
   });
 
   final VoidCallback onConfigure;
   final VoidCallback onAddFood;
+  final VoidCallback onLogEatingOut;
   final VoidCallback onHistory;
   final HydrationRepository hydrationRepository;
 
@@ -801,6 +836,12 @@ class _WelcomeState extends StatelessWidget {
               onPressed: onAddFood,
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.nutritionLogAddFood),
+            ),
+            const SizedBox(height: AppSpacing.x1),
+            TextButton.icon(
+              onPressed: onLogEatingOut,
+              icon: const Icon(Icons.restaurant_outlined),
+              label: Text(l10n.nutritionEatingOutRegister),
             ),
             TextButton(
               onPressed: onHistory,
@@ -841,12 +882,14 @@ class _NoSafePlan extends StatelessWidget {
   const _NoSafePlan({
     required this.onEdit,
     required this.onAddFood,
+    required this.onLogEatingOut,
     required this.onHistory,
     required this.hydrationRepository,
   });
 
   final VoidCallback onEdit;
   final VoidCallback onAddFood;
+  final VoidCallback onLogEatingOut;
   final VoidCallback onHistory;
   final HydrationRepository hydrationRepository;
 
@@ -882,6 +925,12 @@ class _NoSafePlan extends StatelessWidget {
             icon: const Icon(Icons.add_rounded),
             label: Text(context.l10n.nutritionLogAddFood),
           ),
+          const SizedBox(height: AppSpacing.x1),
+          TextButton.icon(
+            onPressed: onLogEatingOut,
+            icon: const Icon(Icons.restaurant_outlined),
+            label: Text(context.l10n.nutritionEatingOutRegister),
+          ),
           TextButton(
             onPressed: onHistory,
             child: Text(context.l10n.nutritionTabHistory),
@@ -902,6 +951,7 @@ class _TodayTab extends StatelessWidget {
     required this.onAdjustEntry,
     required this.onDeleteEntry,
     required this.onAddFood,
+    required this.onLogEatingOut,
     required this.hydrationRepository,
     required this.showReviewPrompt,
     required this.onReview,
@@ -916,6 +966,7 @@ class _TodayTab extends StatelessWidget {
   final ValueChanged<MealEntry> onAdjustEntry;
   final ValueChanged<MealEntry> onDeleteEntry;
   final VoidCallback onAddFood;
+  final VoidCallback onLogEatingOut;
   final HydrationRepository hydrationRepository;
   final bool showReviewPrompt;
   final VoidCallback onReview;
@@ -970,10 +1021,21 @@ class _TodayTab extends StatelessWidget {
         const SizedBox(height: AppSpacing.x3),
         Align(
           alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: onAddFood,
-            icon: const Icon(Icons.add_rounded),
-            label: Text(context.l10n.nutritionLogAddFood),
+          child: Wrap(
+            spacing: AppSpacing.x2,
+            runSpacing: AppSpacing.x1,
+            children: [
+              OutlinedButton.icon(
+                onPressed: onAddFood,
+                icon: const Icon(Icons.add_rounded),
+                label: Text(context.l10n.nutritionLogAddFood),
+              ),
+              TextButton.icon(
+                onPressed: onLogEatingOut,
+                icon: const Icon(Icons.restaurant_outlined),
+                label: Text(context.l10n.nutritionEatingOutRegister),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.x3),
@@ -2869,6 +2931,100 @@ class _MealCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _EatingOutLogDialog extends StatefulWidget {
+  const _EatingOutLogDialog();
+
+  @override
+  State<_EatingOutLogDialog> createState() => _EatingOutLogDialogState();
+}
+
+class _EatingOutLogDialogState extends State<_EatingOutLogDialog> {
+  final _description = TextEditingController();
+  final _energy = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _description.dispose();
+    _energy.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(context.l10n.nutritionEatingOutTitle),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.l10n.nutritionEatingOutDescription),
+          const SizedBox(height: AppSpacing.x3),
+          TextField(
+            controller: _description,
+            autofocus: true,
+            maxLength: 80,
+            decoration: InputDecoration(
+              labelText: context.l10n.nutritionEatingOutName,
+              errorText: _invalid && _description.text.trim().isEmpty
+                  ? context.l10n.nutritionEatingOutInvalid
+                  : null,
+            ),
+            onChanged: (_) {
+              if (_invalid) setState(() => _invalid = false);
+            },
+          ),
+          TextField(
+            controller: _energy,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: context.l10n.nutritionEatingOutEnergy,
+              helperText: context.l10n.nutritionEatingOutEnergyHint,
+              errorText: _invalid && _energy.text.trim().isNotEmpty
+                  ? context.l10n.nutritionEatingOutInvalid
+                  : null,
+              suffixText: 'kcal',
+            ),
+            onChanged: (_) {
+              if (_invalid) setState(() => _invalid = false);
+            },
+          ),
+          const SizedBox(height: AppSpacing.x3),
+          Text(context.l10n.nutritionEatingOutSafety),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(context.l10n.commonCancel),
+      ),
+      FilledButton(
+        onPressed: () {
+          final description = _description.text.trim();
+          final energyText = _energy.text.trim().replaceAll(',', '.');
+          final energy = energyText.isEmpty
+              ? null
+              : double.tryParse(energyText);
+          if (description.isEmpty ||
+              description.runes.length > 80 ||
+              (energyText.isNotEmpty &&
+                  (energy == null ||
+                      !energy.isFinite ||
+                      energy <= 0 ||
+                      energy > 10000))) {
+            setState(() => _invalid = true);
+            return;
+          }
+          Navigator.of(context)
+              .pop((description: description, energyKcal: energy));
+        },
+        child: Text(context.l10n.commonSave),
+      ),
+    ],
+  );
 }
 
 class _FoodPickerSheet extends StatefulWidget {

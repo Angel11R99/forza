@@ -3353,6 +3353,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nutritionShoppingEmpty => 'La lista de compras está vacía.';
 
   @override
+  String get nutritionEatingOutRegister => 'Registrar comida fuera';
+
+  @override
+  String get nutritionEatingOutTitle => 'Comida fuera de casa';
+
+  @override
+  String get nutritionEatingOutDescription =>
+      'Registra lo que comiste. Si no conoces la información nutricional, déjala en blanco; no se calculará ni se mostrará como exacta.';
+
+  @override
+  String get nutritionEatingOutName => 'Descripción de la comida';
+
+  @override
+  String get nutritionEatingOutEnergy => 'Calorías aproximadas (opcional)';
+
+  @override
+  String get nutritionEatingOutEnergyHint =>
+      'Solo se guardará si introduces una estimación propia.';
+
+  @override
+  String get nutritionEatingOutSafety =>
+      'Consulta al establecimiento sobre ingredientes y contacto cruzado con alérgenos. FORZA no puede garantizar que un plato sea seguro.';
+
+  @override
+  String get nutritionEatingOutInvalid =>
+      'Revisa la descripción y usa una estimación entre 1 y 10 000 kcal.';
+
+  @override
+  String get nutritionEatingOutSaveError => 'No se pudo guardar la comida.';
+
+  @override
   String get nutritionLoadError =>
       'No pudimos cargar el catálogo de comidas. Comprueba el almacenamiento local e inténtalo otra vez.';
 
