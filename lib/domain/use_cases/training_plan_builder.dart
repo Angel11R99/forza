@@ -322,7 +322,12 @@ class TrainingPlanBuilder {
                 (exercise) => _belongsToSession(exercise.focus, sessionIndex),
               )
               .toList(growable: false);
-    final available = focused.isEmpty ? allAvailable : focused;
+    // Upper/lower sessions stay within their planned split. When equipment or
+    // exclusions leave no compatible movements, return a partial session and
+    // let onboarding explain the conflict instead of filling it with unrelated
+    // exercises from the other half of the split.
+    if (focused.isEmpty) return const [];
+    final available = focused;
 
     final offset = sessionIndex % available.length;
     final rotated = [...available.skip(offset), ...available.take(offset)];
