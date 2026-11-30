@@ -1262,8 +1262,22 @@
   "nutritionTrainingDay": "Training day",
   "nutritionRestDay": "Rest day",
   "nutritionShoppingEmpty": "Your shopping list is empty.",
+  "nutritionMealPrepIntro": "This week's list · subtract what you already have and mark what you buy.",
+  "nutritionMealPrepQuantities": "Needed {needed} g · At home {available} g · To buy {toBuy} g",
+  "nutritionMealPrepSetAvailable": "Set amount on hand",
+  "nutritionMealPrepGrams": "Amount available in grams",
+  "nutritionMealPrepInvalidAmount": "Enter an amount from 0 to 1,000,000 g.",
+  "nutritionMealPrepSaveError": "Could not save shopping list progress.",
+  "nutritionMealPrepLoadError": "Could not load shopping list progress.",
   "nutritionLoadError": "We couldn’t load the meal catalog. Check local storage and try again.",
   "nutritionRecipeEstimate": "Estimated {kcal} kcal per recipe",
+  "@nutritionMealPrepQuantities": {
+    "placeholders": {
+      "needed": { "type": "String" },
+      "available": { "type": "String" },
+      "toBuy": { "type": "String" }
+    }
+  },
   "nutritionMyPlanAction": "View nutrition plan",
   "@nutritionRecipeEstimate": {
     "placeholders": {

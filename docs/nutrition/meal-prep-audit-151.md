@@ -5,10 +5,11 @@ Revisión del repositorio: 30 de noviembre de 2026.
 ## Estado actual
 
 - El planificador semanal calcula una lista consolidada en gramos por ID de alimento y la pantalla muestra esos renglones. La lista no persiste checks de comprado, cantidad disponible ni descartes.
+- La lista semanal ahora permite anotar gramos disponibles en casa y marcar cada alimento como comprado. El avance se guarda offline en preferencias locales y se agrupa por fecha inicial de semana; la cantidad a comprar se calcula como el requerimiento del plan menos lo disponible, sin inferir consumo.
 - El modelo del perfil ya puede excluir IDs que la persona declara no disponibles; el flujo para marcar existencias de despensa y restarlas de la compra no está implementado.
 - Se pueden fijar recetas compatibles durante la planificación, pero no hay calendario de preparación, preferencias de días/tiempo/equipamiento, agrupación por preparación o escalado de batch/rendimiento.
 - No hay contenido de conservación/recalentado o fecha de preparación y el sistema no infiere caducidad. Se evita así presentar una fecha no validada como garantía.
-- La lista se deriva del plan; no hay preferencias Meal Prep independientes que hoy se puedan restaurar o respaldar.
+- La lista se deriva del plan; los nuevos checks y cantidades se guardan en local, pero todavía no se incluyen en respaldo/restauración autorizados por #142.
 
 ## Límites de seguridad alimentaria
 
@@ -18,10 +19,9 @@ No deducir seguridad o caducidad de la fecha de compra, de que un ingrediente es
 
 ## Próximos cortes de implementación
 
-1. Añadir a la lista compra/dispensa editable con cantidades y unidades explícitas; no asumir que lo disponible se consumió.
-2. Persistir checks/cantidades por semana localmente, con edición/deshacer y clave de plan/versionado; mantener intactos registros de comidas ya consumidos.
-3. Diseñar calendario Meal Prep y escalado únicamente cuando receta, rendimiento cocido y porción sean distinguibles; impedir agregación de unidades incompatibles.
-4. Trasladar preferencias y checks a respaldo según la decisión de #142, en una capa aparte del catálogo público.
-5. Validar alergias, restricciones, duplicados de lista, offline, reinstalación y accesibilidad en Android/iOS antes del cierre.
+1. Añadir categorías cuando los datos del catálogo tengan procedencia y clasificación verificables; por ahora los ingredientes se presentan por nombre para no inventar categorías.
+2. Diseñar calendario Meal Prep y escalado únicamente cuando receta, rendimiento cocido y porción sean distinguibles; impedir agregación de unidades incompatibles.
+3. Trasladar checks/cantidades a respaldo/restauración según la decisión de #142, en una capa aparte del catálogo público.
+4. Validar persistencia por semana, cambios del plan, alergias, restricciones, duplicados, offline, reinstalación y accesibilidad en Android/iOS antes del cierre.
 
-Esta revisión no implementa ni valida el flujo interactivo. No se ejecutaron pruebas. #151 permanece abierta.
+Esta implementación parcial no añade calendario, escalado de tandas, categorías, orientación de conservación ni respaldo de los checks; tampoco se ejecutaron pruebas ni validación en dispositivo. #151 permanece abierta.

@@ -5920,6 +5920,52 @@ abstract class AppLocalizations {
   /// **'Your shopping list is empty.'**
   String get nutritionShoppingEmpty;
 
+  /// No description provided for @nutritionMealPrepIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s list · subtract what you already have and mark what you buy.'**
+  String get nutritionMealPrepIntro;
+
+  /// No description provided for @nutritionMealPrepQuantities.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed {needed} g · At home {available} g · To buy {toBuy} g'**
+  String nutritionMealPrepQuantities(
+    String needed,
+    String available,
+    String toBuy,
+  );
+
+  /// No description provided for @nutritionMealPrepSetAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set amount on hand'**
+  String get nutritionMealPrepSetAvailable;
+
+  /// No description provided for @nutritionMealPrepGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount available in grams'**
+  String get nutritionMealPrepGrams;
+
+  /// No description provided for @nutritionMealPrepInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount from 0 to 1,000,000 g.'**
+  String get nutritionMealPrepInvalidAmount;
+
+  /// No description provided for @nutritionMealPrepSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save shopping list progress.'**
+  String get nutritionMealPrepSaveError;
+
+  /// No description provided for @nutritionMealPrepLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load shopping list progress.'**
+  String get nutritionMealPrepLoadError;
+
   /// No description provided for @nutritionLoadError.
   ///
   /// In en, this message translates to:
