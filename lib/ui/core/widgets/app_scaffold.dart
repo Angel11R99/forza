@@ -10,6 +10,7 @@ import '../../../data/repositories/backup_repository.dart';
 import '../../../data/repositories/body_measurement_repository.dart';
 import '../../../data/repositories/google_account_auth_repository.dart';
 import '../../../data/repositories/personal_goal_repository.dart';
+import '../../../data/repositories/nutrition_meal_log_repository.dart';
 import '../../../data/repositories/profile_settings_repository.dart';
 import '../../../data/repositories/training_schedule_repository.dart';
 import '../../../data/repositories/training_settings_repository.dart';
@@ -672,6 +673,8 @@ class _AppScaffoldState extends State<AppScaffold>
                       onSaveMeasurement: _viewModel.saveBodyMeasurement,
                       onDeleteMeasurement: _viewModel.deleteBodyMeasurement,
                       preferences: _preferences,
+                      mealLogRepository: NutritionMealLogRepository(),
+                      profileSettingsRepository: _profileSettingsRepository,
                     ),
                     ProfileView(
                       trainingSettings: _viewModel.trainingSettings,
