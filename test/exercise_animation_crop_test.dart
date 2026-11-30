@@ -7,7 +7,7 @@ import 'package:forza/domain/models/exercise.dart';
 import 'package:forza/ui/features/exercises/widgets/exercise_animation.dart';
 
 void main() {
-  testWidgets('SVG exercise frames can bleed into a bounded safe inset', (
+  testWidgets('SVG exercise frames have a larger bounded lower safe inset', (
     tester,
   ) async {
     addTearDown(tester.view.resetPhysicalSize);
@@ -69,6 +69,9 @@ void main() {
       final pictureRect = tester.getRect(svgFinder);
       expect(pictureRect.width, lessThan(surfaceRect.width));
       expect(pictureRect.height, lessThan(surfaceRect.height));
+      final topInset = pictureRect.top - surfaceRect.top;
+      final bottomInset = surfaceRect.bottom - pictureRect.bottom;
+      expect(bottomInset, greaterThan(topInset));
       expect(tester.takeException(), isNull);
     }
   });

@@ -209,18 +209,29 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
               constraints.maxWidth,
               constraints.maxHeight,
             );
-            // Keep a small safe area for SVG paths that extend past their
-            // source viewBox. The outer Stack still bounds any paint overflow.
-            final inset = shortestSide.isFinite
+            // The imported exercise vectors need extra room below their
+            // viewBox. Reserve it inside the bounded surface so those paths
+            // remain visible without painting over neighboring content.
+            final horizontalInset = shortestSide.isFinite
                 ? (shortestSide * 0.04).clamp(2.0, 8.0).toDouble()
                 : 8.0;
+            final bottomInset = shortestSide.isFinite
+                ? (shortestSide * 0.12).clamp(8.0, 24.0).toDouble()
+                : 24.0;
             return Stack(
               fit: StackFit.expand,
               clipBehavior: Clip.hardEdge,
               children: [
                 Positioned.fill(
                   child: Padding(
-                    padding: EdgeInsets.all(inset),
+                    padding: isSvg
+                        ? EdgeInsets.fromLTRB(
+                            horizontalInset,
+                            horizontalInset,
+                            horizontalInset,
+                            bottomInset,
+                          )
+                        : EdgeInsets.zero,
                     child: ExcludeSemantics(
                       child: isSvg
                           ? SvgPicture.asset(
