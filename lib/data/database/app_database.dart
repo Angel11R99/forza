@@ -197,6 +197,16 @@ class NutritionMealLogs extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Versioned local snapshot for nutrition hydration entries and preferences.
+/// The repository validates the JSON before reading or writing it.
+class NutritionHydrationState extends Table {
+  TextColumn get id => text()();
+  TextColumn get stateJson => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @TableIndex(name: 'health_records_owner_type_idx', columns: {#ownerScope, #dataType})
 @TableIndex(name: 'health_records_owner_start_idx', columns: {#ownerScope, #startAt})
 class HealthRecords extends Table {
@@ -241,6 +251,7 @@ class HealthConnectionSettings extends Table {
     CloudSyncBaselines,
     NutritionProfiles,
     NutritionMealLogs,
+    NutritionHydrationState,
     HealthRecords,
     HealthConnectionSettings,
   ],
@@ -263,7 +274,7 @@ class AppDatabase extends _$AppDatabase {
   static final instance = AppDatabase();
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -312,6 +323,7 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 12) await migrator.createTable(healthRecords);
       if (from < 13) await migrator.createTable(healthConnectionSettings);
+      if (from < 14) await migrator.createTable(nutritionHydrationState);
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');

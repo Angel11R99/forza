@@ -5562,6 +5562,229 @@ class NutritionMealLogsCompanion extends UpdateCompanion<NutritionMealLog> {
   }
 }
 
+class $NutritionHydrationStateTable extends NutritionHydrationState
+    with TableInfo<$NutritionHydrationStateTable, NutritionHydrationStateData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NutritionHydrationStateTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateJsonMeta = const VerificationMeta(
+    'stateJson',
+  );
+  @override
+  late final GeneratedColumn<String> stateJson = GeneratedColumn<String>(
+    'state_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, stateJson];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'nutrition_hydration_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NutritionHydrationStateData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('state_json')) {
+      context.handle(
+        _stateJsonMeta,
+        stateJson.isAcceptableOrUnknown(data['state_json']!, _stateJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NutritionHydrationStateData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NutritionHydrationStateData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      stateJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state_json'],
+      )!,
+    );
+  }
+
+  @override
+  $NutritionHydrationStateTable createAlias(String alias) {
+    return $NutritionHydrationStateTable(attachedDatabase, alias);
+  }
+}
+
+class NutritionHydrationStateData extends DataClass
+    implements Insertable<NutritionHydrationStateData> {
+  final String id;
+  final String stateJson;
+  const NutritionHydrationStateData({
+    required this.id,
+    required this.stateJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['state_json'] = Variable<String>(stateJson);
+    return map;
+  }
+
+  NutritionHydrationStateCompanion toCompanion(bool nullToAbsent) {
+    return NutritionHydrationStateCompanion(
+      id: Value(id),
+      stateJson: Value(stateJson),
+    );
+  }
+
+  factory NutritionHydrationStateData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NutritionHydrationStateData(
+      id: serializer.fromJson<String>(json['id']),
+      stateJson: serializer.fromJson<String>(json['stateJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'stateJson': serializer.toJson<String>(stateJson),
+    };
+  }
+
+  NutritionHydrationStateData copyWith({String? id, String? stateJson}) =>
+      NutritionHydrationStateData(
+        id: id ?? this.id,
+        stateJson: stateJson ?? this.stateJson,
+      );
+  NutritionHydrationStateData copyWithCompanion(
+    NutritionHydrationStateCompanion data,
+  ) {
+    return NutritionHydrationStateData(
+      id: data.id.present ? data.id.value : this.id,
+      stateJson: data.stateJson.present ? data.stateJson.value : this.stateJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NutritionHydrationStateData(')
+          ..write('id: $id, ')
+          ..write('stateJson: $stateJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, stateJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NutritionHydrationStateData &&
+          other.id == this.id &&
+          other.stateJson == this.stateJson);
+}
+
+class NutritionHydrationStateCompanion
+    extends UpdateCompanion<NutritionHydrationStateData> {
+  final Value<String> id;
+  final Value<String> stateJson;
+  final Value<int> rowid;
+  const NutritionHydrationStateCompanion({
+    this.id = const Value.absent(),
+    this.stateJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NutritionHydrationStateCompanion.insert({
+    required String id,
+    required String stateJson,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       stateJson = Value(stateJson);
+  static Insertable<NutritionHydrationStateData> custom({
+    Expression<String>? id,
+    Expression<String>? stateJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (stateJson != null) 'state_json': stateJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NutritionHydrationStateCompanion copyWith({
+    Value<String>? id,
+    Value<String>? stateJson,
+    Value<int>? rowid,
+  }) {
+    return NutritionHydrationStateCompanion(
+      id: id ?? this.id,
+      stateJson: stateJson ?? this.stateJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (stateJson.present) {
+      map['state_json'] = Variable<String>(stateJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NutritionHydrationStateCompanion(')
+          ..write('id: $id, ')
+          ..write('stateJson: $stateJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $HealthRecordsTable extends HealthRecords
     with TableInfo<$HealthRecordsTable, HealthRecord> {
   @override
@@ -6545,6 +6768,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $NutritionProfilesTable(this);
   late final $NutritionMealLogsTable nutritionMealLogs =
       $NutritionMealLogsTable(this);
+  late final $NutritionHydrationStateTable nutritionHydrationState =
+      $NutritionHydrationStateTable(this);
   late final $HealthRecordsTable healthRecords = $HealthRecordsTable(this);
   late final $HealthConnectionSettingsTable healthConnectionSettings =
       $HealthConnectionSettingsTable(this);
@@ -6595,6 +6820,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cloudSyncBaselines,
     nutritionProfiles,
     nutritionMealLogs,
+    nutritionHydrationState,
     healthRecords,
     healthConnectionSettings,
     workoutSessionsScheduledDateIdx,
@@ -10942,6 +11168,180 @@ typedef $$NutritionMealLogsTableProcessedTableManager =
       NutritionMealLog,
       PrefetchHooks Function()
     >;
+typedef $$NutritionHydrationStateTableCreateCompanionBuilder =
+    NutritionHydrationStateCompanion Function({
+      required String id,
+      required String stateJson,
+      Value<int> rowid,
+    });
+typedef $$NutritionHydrationStateTableUpdateCompanionBuilder =
+    NutritionHydrationStateCompanion Function({
+      Value<String> id,
+      Value<String> stateJson,
+      Value<int> rowid,
+    });
+
+class $$NutritionHydrationStateTableFilterComposer
+    extends Composer<_$AppDatabase, $NutritionHydrationStateTable> {
+  $$NutritionHydrationStateTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stateJson => $composableBuilder(
+    column: $table.stateJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NutritionHydrationStateTableOrderingComposer
+    extends Composer<_$AppDatabase, $NutritionHydrationStateTable> {
+  $$NutritionHydrationStateTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stateJson => $composableBuilder(
+    column: $table.stateJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NutritionHydrationStateTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NutritionHydrationStateTable> {
+  $$NutritionHydrationStateTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get stateJson =>
+      $composableBuilder(column: $table.stateJson, builder: (column) => column);
+}
+
+class $$NutritionHydrationStateTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NutritionHydrationStateTable,
+          NutritionHydrationStateData,
+          $$NutritionHydrationStateTableFilterComposer,
+          $$NutritionHydrationStateTableOrderingComposer,
+          $$NutritionHydrationStateTableAnnotationComposer,
+          $$NutritionHydrationStateTableCreateCompanionBuilder,
+          $$NutritionHydrationStateTableUpdateCompanionBuilder,
+          (
+            NutritionHydrationStateData,
+            BaseReferences<
+              _$AppDatabase,
+              $NutritionHydrationStateTable,
+              NutritionHydrationStateData
+            >,
+          ),
+          NutritionHydrationStateData,
+          PrefetchHooks Function()
+        > {
+  $$NutritionHydrationStateTableTableManager(
+    _$AppDatabase db,
+    $NutritionHydrationStateTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NutritionHydrationStateTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$NutritionHydrationStateTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$NutritionHydrationStateTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> stateJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NutritionHydrationStateCompanion(
+                id: id,
+                stateJson: stateJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String stateJson,
+                Value<int> rowid = const Value.absent(),
+              }) => NutritionHydrationStateCompanion.insert(
+                id: id,
+                stateJson: stateJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $NutritionHydrationStateTable,
+                    NutritionHydrationStateData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $NutritionHydrationStateTable,
+                    NutritionHydrationStateData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NutritionHydrationStateTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NutritionHydrationStateTable,
+      NutritionHydrationStateData,
+      $$NutritionHydrationStateTableFilterComposer,
+      $$NutritionHydrationStateTableOrderingComposer,
+      $$NutritionHydrationStateTableAnnotationComposer,
+      $$NutritionHydrationStateTableCreateCompanionBuilder,
+      $$NutritionHydrationStateTableUpdateCompanionBuilder,
+      (
+        NutritionHydrationStateData,
+        BaseReferences<
+          _$AppDatabase,
+          $NutritionHydrationStateTable,
+          NutritionHydrationStateData
+        >,
+      ),
+      NutritionHydrationStateData,
+      PrefetchHooks Function()
+    >;
 typedef $$HealthRecordsTableCreateCompanionBuilder =
     HealthRecordsCompanion Function({
       required String id,
@@ -11510,6 +11910,11 @@ class $AppDatabaseManager {
       $$NutritionProfilesTableTableManager(_db, _db.nutritionProfiles);
   $$NutritionMealLogsTableTableManager get nutritionMealLogs =>
       $$NutritionMealLogsTableTableManager(_db, _db.nutritionMealLogs);
+  $$NutritionHydrationStateTableTableManager get nutritionHydrationState =>
+      $$NutritionHydrationStateTableTableManager(
+        _db,
+        _db.nutritionHydrationState,
+      );
   $$HealthRecordsTableTableManager get healthRecords =>
       $$HealthRecordsTableTableManager(_db, _db.healthRecords);
   $$HealthConnectionSettingsTableTableManager get healthConnectionSettings =>
