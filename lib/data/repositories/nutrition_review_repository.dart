@@ -139,6 +139,8 @@ class NutritionReviewRepository {
     );
   }
 
+  Future<void> replace(NutritionReviewRecord record) => _save(record);
+
   Future<void> _save(NutritionReviewRecord record) =>
       _storage.write(storageKey, jsonEncode(record.toJson()));
 }

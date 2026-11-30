@@ -8,6 +8,7 @@ import '../../domain/models/scheduled_training_session.dart';
 import '../../domain/models/workout_record.dart';
 import '../../domain/models/nutrition/nutrition_models.dart';
 import '../../domain/models/nutrition/hydration_models.dart';
+import '../../domain/models/nutrition/private_nutrition_recipe.dart';
 import '../../domain/use_cases/training_plan_builder.dart';
 import '../../ui/features/profile/models/profile_settings.dart';
 import '../database/app_database.dart' as db;
@@ -19,6 +20,8 @@ import 'workout_log_repository.dart';
 import 'profile_settings_repository.dart';
 import 'nutrition_meal_log_repository.dart';
 import 'hydration_repository.dart';
+import 'private_nutrition_recipe_repository.dart';
+import 'nutrition_review_repository.dart';
 
 class ValidatedForzaBackup {
   const ValidatedForzaBackup({
@@ -40,6 +43,9 @@ class ValidatedForzaBackup {
     this.nutritionSnapshotIncluded = false,
     this.hydrationEntries = const [],
     this.hydrationPreferences = const HydrationPreferences(),
+    this.privateNutritionRecipes = const [],
+    this.favoriteCatalogRecipeIds = const {},
+    this.nutritionReview = const NutritionReviewRecord(),
   });
 
   final DateTime exportedAt;
@@ -60,6 +66,9 @@ class ValidatedForzaBackup {
   final bool nutritionSnapshotIncluded;
   final List<HydrationEntry> hydrationEntries;
   final HydrationPreferences hydrationPreferences;
+  final List<PrivateNutritionRecipe> privateNutritionRecipes;
+  final Set<String> favoriteCatalogRecipeIds;
+  final NutritionReviewRecord nutritionReview;
 }
 
 class BackupRepository {
@@ -73,6 +82,8 @@ class BackupRepository {
     ProfileSettingsRepository? profileSettingsRepository,
     NutritionMealLogRepository? nutritionMealLogRepository,
     HydrationRepository? hydrationRepository,
+    PrivateNutritionRecipeRepository? privateNutritionRecipeRepository,
+    NutritionReviewRepository? nutritionReviewRepository,
     this.readLanguageCode,
     this.writeLanguageCode,
   }) : bodyMeasurementRepository =
@@ -86,7 +97,12 @@ class BackupRepository {
            NutritionMealLogRepository(
              storage: DriftNutritionMealLogStorage(database: database),
            ),
-       hydrationRepository = hydrationRepository ?? HydrationRepository();
+       hydrationRepository = hydrationRepository ?? HydrationRepository(),
+       privateNutritionRecipeRepository =
+           privateNutritionRecipeRepository ??
+           PrivateNutritionRecipeRepository(),
+       nutritionReviewRepository =
+           nutritionReviewRepository ?? NutritionReviewRepository();
 
   static const formatName = 'FORZA_BACKUP';
   static const version = 1;
@@ -101,6 +117,8 @@ class BackupRepository {
   final ProfileSettingsRepository profileSettingsRepository;
   final NutritionMealLogRepository nutritionMealLogRepository;
   final HydrationRepository hydrationRepository;
+  final PrivateNutritionRecipeRepository privateNutritionRecipeRepository;
+  final NutritionReviewRepository nutritionReviewRepository;
   final String? Function()? readLanguageCode;
   final Future<void> Function(String?)? writeLanguageCode;
 
@@ -149,6 +167,15 @@ class BackupRepository {
             entry.toJson(),
         ],
         'hydration': await _hydrationToJson(),
+        'privateNutritionRecipes': [
+          for (final recipe in await privateNutritionRecipeRepository.loadAll())
+            recipe.toJson(),
+        ],
+        'favoriteCatalogRecipeIds':
+            (await privateNutritionRecipeRepository.loadCatalogFavorites())
+                .toList()
+              ..sort(),
+        'nutritionReview': (await nutritionReviewRepository.load()).toJson(),
       },
     });
   }
@@ -162,6 +189,9 @@ class BackupRepository {
     root.remove('nutritionMealEntries');
     root.remove('hydration');
     root.remove('nutritionPlans');
+    root.remove('privateNutritionRecipes');
+    root.remove('favoriteCatalogRecipeIds');
+    root.remove('nutritionReview');
     return jsonEncode(root);
   }
 
@@ -176,6 +206,9 @@ class BackupRepository {
       'nutritionProfile',
       'nutritionMealEntries',
       'hydration',
+      'privateNutritionRecipes',
+      'favoriteCatalogRecipeIds',
+      'nutritionReview',
     ]) {
       if (previous.containsKey(key)) next[key] = previous[key];
     }
@@ -210,6 +243,9 @@ class BackupRepository {
             'entries': const <Object?>[],
             'preferences': const HydrationPreferences().toJson(),
           },
+          'privateNutritionRecipes': const <Object?>[],
+          'favoriteCatalogRecipeIds': const <String>[],
+          'nutritionReview': const NutritionReviewRecord().toJson(),
         }),
       ),
     );
@@ -262,6 +298,33 @@ class BackupRepository {
       baseline?.hydrationEntries.map((entry) => entry.toJson()),
       (entry) => entry['id'] as String,
     );
+    final privateNutritionRecipes = _mergeKeyedLists(
+      local.privateNutritionRecipes.map((recipe) => recipe.toJson()),
+      cloud.privateNutritionRecipes.map((recipe) => recipe.toJson()),
+      baseline?.privateNutritionRecipes.map((recipe) => recipe.toJson()),
+      (recipe) => recipe['id'] as String,
+    );
+    final favoriteCatalogRecipeIds = _mergeKeyedLists(
+      local.favoriteCatalogRecipeIds.map((id) => {'id': id}),
+      cloud.favoriteCatalogRecipeIds.map((id) => {'id': id}),
+      baseline?.favoriteCatalogRecipeIds.map((id) => {'id': id}),
+      (favorite) => favorite['id'] as String,
+    ).map((favorite) => favorite['id'] as String).toList(growable: false);
+    final localNutritionReview = local.nutritionReview.toJson();
+    final cloudNutritionReview = cloud.nutritionReview.toJson();
+    final nutritionReview = baseline == null
+        ? (_sameValue(
+                localNutritionReview,
+                const NutritionReviewRecord().toJson(),
+              )
+              ? cloudNutritionReview
+              : localNutritionReview)
+        : _chooseThreeWay(
+            localNutritionReview,
+            cloudNutritionReview,
+            baseline.nutritionReview.toJson(),
+            hasBaseline: true,
+          );
     final hydrationPreferences = baseline == null
         ? (_hasCustomHydrationPreferences(local.hydrationPreferences)
               ? local.hydrationPreferences
@@ -320,6 +383,9 @@ class BackupRepository {
         'entries': mergedHydrationEntries,
         'preferences': hydrationPreferences,
       },
+      'privateNutritionRecipes': privateNutritionRecipes,
+      'favoriteCatalogRecipeIds': favoriteCatalogRecipeIds,
+      'nutritionReview': nutritionReview,
       'appearanceMode': _chooseThreeWay(
         local.appearanceMode,
         cloud.appearanceMode,
@@ -488,6 +554,44 @@ class BackupRepository {
         );
       }
       final hydration = _parseHydration(root['hydration']);
+      final privateNutritionRecipes =
+          (root['privateNutritionRecipes'] == null
+                  ? const <Object?>[]
+                  : _list(
+                      root['privateNutritionRecipes'],
+                      'privateNutritionRecipes',
+                    ))
+              .map(
+                (value) => PrivateNutritionRecipe.fromJson(
+                  _map(value, 'privateNutritionRecipe'),
+                ),
+              )
+              .toList(growable: false);
+      if (privateNutritionRecipes.map((recipe) => recipe.id).toSet().length !=
+          privateNutritionRecipes.length) {
+        throw const FormatException(
+          'El respaldo contiene recetas propias duplicadas.',
+        );
+      }
+      final favoriteCatalogRecipeIdList =
+          (root['favoriteCatalogRecipeIds'] == null
+                  ? const <Object?>[]
+                  : _list(
+                      root['favoriteCatalogRecipeIds'],
+                      'favoriteCatalogRecipeIds',
+                    ))
+              .map((value) => _string(value, 'favoriteCatalogRecipeId'))
+              .toList(growable: false);
+      final favoriteCatalogRecipeIds = favoriteCatalogRecipeIdList.toSet();
+      if (favoriteCatalogRecipeIds.length !=
+          favoriteCatalogRecipeIdList.length) {
+        throw const FormatException(
+          'El respaldo contiene favoritos nutricionales duplicados.',
+        );
+      }
+      final nutritionReview = NutritionReviewRecord.fromJson(
+        _map(root['nutritionReview'] ?? const {}, 'nutritionReview'),
+      );
       final activeWorkout = root['activeWorkout'] == null
           ? null
           : _activeDraft(root['activeWorkout']);
@@ -518,9 +622,15 @@ class BackupRepository {
         nutritionSnapshotIncluded:
             root.containsKey('nutritionProfile') ||
             root.containsKey('nutritionMealEntries') ||
+            root.containsKey('privateNutritionRecipes') ||
+            root.containsKey('favoriteCatalogRecipeIds') ||
+            root.containsKey('nutritionReview') ||
             _hasHydrationSnapshot(hydration),
         hydrationEntries: hydration.entries,
         hydrationPreferences: hydration.preferences,
+        privateNutritionRecipes: privateNutritionRecipes,
+        favoriteCatalogRecipeIds: Set.unmodifiable(favoriteCatalogRecipeIds),
+        nutritionReview: nutritionReview,
       );
     } on FormatException {
       rethrow;
@@ -712,6 +822,11 @@ class BackupRepository {
         backup.hydrationEntries,
         backup.hydrationPreferences,
       );
+      await privateNutritionRecipeRepository.replaceAll(
+        backup.privateNutritionRecipes,
+        backup.favoriteCatalogRecipeIds,
+      );
+      await nutritionReviewRepository.replace(backup.nutritionReview);
     }
   }
 
