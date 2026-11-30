@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../domain/models/workout_record.dart';
 import '../../../data/database/app_database.dart';
@@ -74,6 +75,7 @@ class _AppScaffoldState extends State<AppScaffold>
   int? _pendingDestination;
   bool _isOpeningFirstRun = false;
   bool _firstRunSetupScheduled = false;
+  bool _cloudConsentPromptOpen = false;
   AppPreferences _preferences = const AppPreferences();
   Locale? _notificationLocale;
   Timer? _reminderRolloverTimer;
@@ -147,6 +149,7 @@ class _AppScaffoldState extends State<AppScaffold>
         appearanceChanges: widget.appearance,
         onDataRestored: _restoreSettings,
       )..start();
+      _cloudSyncService!.addListener(_onCloudSyncStatusChanged);
     }
     WidgetsBinding.instance.addObserver(this);
     _selectedIndex = widget.initialIndex
@@ -175,7 +178,9 @@ class _AppScaffoldState extends State<AppScaffold>
     WidgetsBinding.instance.removeObserver(this);
     _reminderRolloverTimer?.cancel();
     unawaited(_profileSettingsChanges.cancel());
-    _cloudSyncService?.dispose();
+    _cloudSyncService
+      ?..removeListener(_onCloudSyncStatusChanged)
+      ..dispose();
     _moduleController
       ..removeStatusListener(_onModuleTransitionStatus)
       ..dispose();
@@ -228,6 +233,7 @@ class _AppScaffoldState extends State<AppScaffold>
     if (mounted) setState(() {});
     await _synchronizeWorkoutRemindersSafely();
     _scheduleFirstRunSetup();
+    unawaited(_maybePromptForCloudSyncConsent());
   }
 
   void _scheduleFirstRunSetup() {
@@ -383,6 +389,58 @@ class _AppScaffoldState extends State<AppScaffold>
       }
     } finally {
       _isOpeningFirstRun = false;
+      unawaited(_maybePromptForCloudSyncConsent());
+    }
+  }
+
+  void _onCloudSyncStatusChanged() {
+    if (_cloudSyncService?.status.phase == CloudSyncPhase.consentRequired) {
+      unawaited(_maybePromptForCloudSyncConsent());
+    }
+  }
+
+  Future<void> _maybePromptForCloudSyncConsent() async {
+    if (!mounted ||
+        _cloudConsentPromptOpen ||
+        _isOpeningFirstRun ||
+        _viewModel.needsFirstRunSetup ||
+        _cloudSyncService?.status.phase != CloudSyncPhase.consentRequired) {
+      return;
+    }
+    _cloudConsentPromptOpen = true;
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null ||
+          await _profileSettingsRepository.hasPromptedForCloudSyncConsent(
+            user.uid,
+          )) {
+        return;
+      }
+      await _profileSettingsRepository.markCloudSyncConsentPrompted(user.uid);
+      if (!mounted) return;
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(context.l10n.cloudSyncConsentTitle),
+          content: Text(context.l10n.cloudSyncConsentDescription),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(context.l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(context.l10n.cloudSyncConsentAccept),
+            ),
+          ],
+        ),
+      );
+      if (accepted != true || !mounted) return;
+      await _profileSettingsRepository.setCloudSyncEnabled(user.uid, true);
+    } on Object {
+      if (mounted) AppFeedback.error(context.l10n.cloudSyncEnableFailed);
+    } finally {
+      _cloudConsentPromptOpen = false;
     }
   }
 
