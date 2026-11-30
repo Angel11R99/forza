@@ -73,6 +73,22 @@ class PrivateNutritionRecipeRepository {
     return Set.unmodifiable(favorites);
   });
 
+  Future<void> replaceAll(
+    List<PrivateNutritionRecipe> recipes,
+    Set<String> catalogFavorites,
+  ) => _serialized(() async {
+    if (recipes.any((recipe) => !recipe.isValid) ||
+        recipes.map((recipe) => recipe.id).toSet().length != recipes.length ||
+        catalogFavorites.any((id) => id.trim().isEmpty)) {
+      throw const FormatException('La biblioteca nutricional no es válida.');
+    }
+    await _write(recipes);
+    await _preferences.setStringList(
+      catalogFavoritesKey,
+      catalogFavorites.toList()..sort(),
+    );
+  });
+
   Future<void> _write(List<PrivateNutritionRecipe> recipes) =>
       _preferences.setString(
         storageKey,
