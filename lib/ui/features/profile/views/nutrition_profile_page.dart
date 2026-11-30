@@ -5,7 +5,9 @@ import '../../../core/feedback/app_feedback.dart';
 import '../../../../app/localization/localization_extensions.dart';
 import '../../../../app/localization/generated/app_localizations.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../data/repositories/nutrition_catalog_repository.dart';
 import '../../../../data/repositories/profile_settings_repository.dart';
+import '../../../../domain/models/nutrition/nutrition_catalog.dart';
 import '../../../../domain/models/nutrition/nutrition_models.dart';
 
 class NutritionProfilePage extends StatefulWidget {
@@ -13,10 +15,12 @@ class NutritionProfilePage extends StatefulWidget {
     super.key,
     required this.repository,
     this.commitOnSave = true,
+    this.catalogRepository,
   });
 
   final ProfileSettingsRepository repository;
   final bool commitOnSave;
+  final NutritionCatalogRepository? catalogRepository;
 
   @override
   State<NutritionProfilePage> createState() => _NutritionProfilePageState();
@@ -38,6 +42,10 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
   BodyType _bodyType = BodyType.unknown;
   NutritionGoal? _goal;
   String? _countryCode;
+  NutritionCatalog? _catalog;
+  Set<String> _unavailableFoodIds = {};
+  late final _catalogRepository =
+      widget.catalogRepository ?? NutritionCatalogRepository();
 
   @override
   void initState() {
@@ -59,9 +67,17 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
   Future<void> _load() async {
     try {
       final profile = await widget.repository.loadNutritionProfile();
+      NutritionCatalog? catalog;
+      try {
+        catalog = await _catalogRepository.load();
+      } on Object {
+        // Availability is optional; keep the rest of the profile editable.
+      }
       if (!mounted) return;
       setState(() {
         _profile = profile;
+        _catalog = catalog;
+        _unavailableFoodIds = {...?profile?.unavailableFoodIds};
         _age.text = profile?.ageYears?.toString() ?? '';
         _height.text = profile?.heightCm?.toString() ?? '';
         _countryCode = profile?.countryCode;
@@ -116,7 +132,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
           (item) => item.type == FoodRestrictionType.preference,
         ),
       ],
-      unavailableFoodIds: previous?.unavailableFoodIds ?? const [],
+      unavailableFoodIds: _unavailableFoodIds.toList()..sort(),
     );
     try {
       if (widget.commitOnSave) {
@@ -328,6 +344,39 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                         helperText: l10n.nutritionProfileListHint,
                       ),
                     ),
+                    if (_catalog case final catalog?) ...[
+                      const SizedBox(height: AppSpacing.formSection),
+                      Text(
+                        l10n.nutritionProfileUnavailableTitle,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.formLabelControl),
+                      Text(
+                        l10n.nutritionProfileUnavailableHint,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: AppSpacing.x2),
+                      for (final food in catalog.foods)
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _unavailableFoodIds.contains(food.id),
+                          title: Text(
+                            Localizations.localeOf(context).languageCode == 'es'
+                                ? food.nameEs
+                                : food.name,
+                          ),
+                          onChanged: (unavailable) {
+                            setState(() {
+                              if (unavailable ?? false) {
+                                _unavailableFoodIds.add(food.id);
+                              } else {
+                                _unavailableFoodIds.remove(food.id);
+                              }
+                            });
+                          },
+                        ),
+                    ],
                     const SizedBox(height: AppSpacing.formSection),
                     Text(
                       l10n.nutritionProfilePrivacyNote,

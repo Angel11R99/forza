@@ -419,6 +419,8 @@
   "nutritionProfileAllergies": "Alergias",
   "nutritionProfileIntolerances": "Intolerancias",
   "nutritionProfileExcluded": "Ingredientes que quieres evitar",
+  "nutritionProfileUnavailableTitle": "Alimentos que no consigues",
+  "nutritionProfileUnavailableHint": "Marca los alimentos a los que normalmente no tienes acceso. Los próximos planes los evitarán; esta lista no garantiza disponibilidad.",
   "nutritionProfileListHint": "Opcional · separa cada elemento con comas; revisa siempre las etiquetas",
   "nutritionProfilePrivacyNote": "Puedes omitir estos campos. No necesitas una cuenta. La edad y la estatura no se usan para calcular calorías ni macros.",
   "nutritionProfileSaveError": "No se pudo guardar el perfil nutricional.",

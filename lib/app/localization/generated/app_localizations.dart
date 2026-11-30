@@ -1910,6 +1910,18 @@ abstract class AppLocalizations {
   /// **'Ingredients to avoid'**
   String get nutritionProfileExcluded;
 
+  /// No description provided for @nutritionProfileUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods you cannot get'**
+  String get nutritionProfileUnavailableTitle;
+
+  /// No description provided for @nutritionProfileUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark foods you cannot usually access. Future plans will avoid them; availability is not guaranteed by this list.'**
+  String get nutritionProfileUnavailableHint;
+
   /// No description provided for @nutritionProfileListHint.
   ///
   /// In en, this message translates to:

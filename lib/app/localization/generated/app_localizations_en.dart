@@ -1079,6 +1079,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionProfileExcluded => 'Ingredients to avoid';
 
   @override
+  String get nutritionProfileUnavailableTitle => 'Foods you cannot get';
+
+  @override
+  String get nutritionProfileUnavailableHint =>
+      'Mark foods you cannot usually access. Future plans will avoid them; availability is not guaranteed by this list.';
+
+  @override
   String get nutritionProfileListHint =>
       'Optional · separate items with commas; review food labels every time';
 
