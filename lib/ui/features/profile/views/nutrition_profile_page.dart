@@ -44,6 +44,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
   String? _countryCode;
   NutritionCatalog? _catalog;
   Set<String> _unavailableFoodIds = {};
+  bool _hideCalorieMetrics = false;
   late final _catalogRepository =
       widget.catalogRepository ?? NutritionCatalogRepository();
 
@@ -78,6 +79,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
         _profile = profile;
         _catalog = catalog;
         _unavailableFoodIds = {...?profile?.unavailableFoodIds};
+        _hideCalorieMetrics = profile?.hideCalorieMetrics ?? false;
         _age.text = profile?.ageYears?.toString() ?? '';
         _height.text = profile?.heightCm?.toString() ?? '';
         _countryCode = profile?.countryCode;
@@ -133,6 +135,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
         ),
       ],
       unavailableFoodIds: _unavailableFoodIds.toList()..sort(),
+      hideCalorieMetrics: _hideCalorieMetrics,
     );
     try {
       if (widget.commitOnSave) {
@@ -295,6 +298,15 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                               .toList(),
                       onChanged: (value) =>
                           setState(() => _budget = value ?? _budget),
+                    ),
+                    const SizedBox(height: AppSpacing.formField),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.nutritionProfileHideCalories),
+                      subtitle: Text(l10n.nutritionProfileHideCaloriesHint),
+                      value: _hideCalorieMetrics,
+                      onChanged: (value) =>
+                          setState(() => _hideCalorieMetrics = value),
                     ),
                     const SizedBox(height: AppSpacing.formField),
                     ListTile(

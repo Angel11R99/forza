@@ -393,6 +393,8 @@
   "nutritionProfileBudgetLow": "Economical",
   "nutritionProfileBudgetBalanced": "Balanced",
   "nutritionProfileBudgetAny": "No preference",
+  "nutritionProfileHideCalories": "Hide calorie estimates",
+  "nutritionProfileHideCaloriesHint": "Show meals without calorie numbers in the nutrition plan.",
   "nutritionProfileCountry": "Country of purchase (ISO code)",
   "nutritionProfileCountryHint": "Optional · for example, CO or VE; not inferred from language or location",
   "nutritionProfileCountryError": "Enter a two-letter country code or leave it blank.",
