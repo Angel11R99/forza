@@ -660,6 +660,7 @@ class _OnboardingViewState extends State<OnboardingView> {
         ),
         const SizedBox(height: AppSpacing.x6),
         AppSurfaceCard(
+          expand: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -733,6 +734,7 @@ class _OnboardingViewState extends State<OnboardingView> {
     };
 
     return AppSurfaceCard(
+      expand: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

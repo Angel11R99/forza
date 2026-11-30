@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forza/app/localization/generated/app_localizations.dart';
 import 'package:forza/app/theme/app_theme.dart';
+import 'package:forza/data/repositories/nutrition_meal_log_repository.dart';
+import 'package:forza/data/repositories/profile_settings_repository.dart';
 import 'package:forza/domain/models/body_measurement.dart';
 import 'package:forza/domain/models/workout_record.dart';
 import 'package:forza/ui/features/progress/views/progress_view.dart';
@@ -27,11 +29,26 @@ Widget _app({
       onDeleteGoal: (_) async {},
       onSaveMeasurement: (_, {previous}) async {},
       onDeleteMeasurement: (_) async {},
+      mealLogRepository: NutritionMealLogRepository(storage: _MemoryStorage()),
+      profileSettingsRepository: ProfileSettingsRepository(
+        storage: _MemoryStorage(),
+      ),
     ),
   ),
 );
 
 void _noop() {}
+
+class _MemoryStorage
+    implements NutritionMealLogStorage, ProfilePreferencesStorage {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+}
 
 void main() {
   testWidgets('empty progress offers a real next action without fake zeros', (

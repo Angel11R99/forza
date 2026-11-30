@@ -224,6 +224,7 @@ class HomeView extends StatelessWidget {
                     onAction: onShowNutrition,
                   ),
                   AppSurfaceCard(
+                    expand: true,
                     child: Row(
                       children: [
                         const Icon(Icons.restaurant_menu_outlined),
@@ -536,6 +537,7 @@ class _WeeklySummary extends StatelessWidget {
         ? 0.0
         : (completedCount / weeklyTarget).clamp(0.0, 1.0).toDouble();
     return AppSurfaceCard(
+      expand: true,
       padding: EdgeInsets.zero,
       borderColor: Theme.of(context).brightness == Brightness.dark
           ? const Color(0xFF4A4D52)
