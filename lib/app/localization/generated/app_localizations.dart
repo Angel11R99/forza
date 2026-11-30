@@ -5728,6 +5728,24 @@ abstract class AppLocalizations {
   /// **'Showing general options; local availability is not confirmed.'**
   String get nutritionGeneralCatalogNote;
 
+  /// No description provided for @nutritionPlanLimitedVariety.
+  ///
+  /// In en, this message translates to:
+  /// **'There are too few compatible recipes for every meal, so some repeat. We don’t remove your restrictions to fill the menu.'**
+  String get nutritionPlanLimitedVariety;
+
+  /// No description provided for @nutritionPlanBudgetNotApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t apply a budget because the catalog has no verified food costs.'**
+  String get nutritionPlanBudgetNotApplied;
+
+  /// No description provided for @nutritionPlanTrainingContextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Training days are shown for context; meals and portions are not adjusted for exercise.'**
+  String get nutritionPlanTrainingContextOnly;
+
   /// No description provided for @nutritionTabToday.
   ///
   /// In en, this message translates to:

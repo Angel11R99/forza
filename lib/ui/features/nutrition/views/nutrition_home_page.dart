@@ -691,6 +691,17 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
+                for (final notice in plan.notices) ...[
+                  const SizedBox(height: AppSpacing.x1),
+                  Text(switch (notice) {
+                    NutritionPlanNotice.limitedDailyVariety =>
+                      l10n.nutritionPlanLimitedVariety,
+                    NutritionPlanNotice.budgetPreferenceNotApplied =>
+                      l10n.nutritionPlanBudgetNotApplied,
+                    NutritionPlanNotice.trainingDaysAreContextOnly =>
+                      l10n.nutritionPlanTrainingContextOnly,
+                  }, style: Theme.of(context).textTheme.bodySmall),
+                ],
               ],
             ),
           ),

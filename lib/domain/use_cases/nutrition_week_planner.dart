@@ -5,6 +5,12 @@ enum MealPlanGenerationStatus { generated, noSafeRecipes, invalidConfiguration }
 
 enum MealPlanSwapStatus { previewReady, blocked, notEquivalent }
 
+enum NutritionPlanNotice {
+  limitedDailyVariety,
+  budgetPreferenceNotApplied,
+  trainingDaysAreContextOnly,
+}
+
 class PlannedMeal {
   const PlannedMeal({
     required this.id,
@@ -62,6 +68,7 @@ class NutritionWeekPlan {
     required this.catalogVersion,
     required this.days,
     required this.shoppingList,
+    this.notices = const {},
   });
 
   final String id;
@@ -71,6 +78,7 @@ class NutritionWeekPlan {
   final String catalogVersion;
   final List<MealPlanDay> days;
   final List<ShoppingListItem> shoppingList;
+  final Set<NutritionPlanNotice> notices;
 }
 
 class MealPlanGenerationResult {
@@ -122,6 +130,7 @@ class NutritionWeekPlanner {
       catalogVersion: regenerated.catalogVersion,
       days: List.unmodifiable(days),
       shoppingList: _shoppingList(days),
+      notices: regenerated.notices,
     );
   }
 
@@ -204,6 +213,7 @@ class NutritionWeekPlanner {
         catalogVersion: plan.catalogVersion,
         days: List.unmodifiable(days),
         shoppingList: _shoppingList(days),
+        notices: plan.notices,
       ),
     );
   }
@@ -260,6 +270,18 @@ class NutritionWeekPlanner {
       );
     }
 
+    final notices = <NutritionPlanNotice>{};
+    final candidateMealSlots = count - (safePinned.isEmpty ? 0 : 1);
+    if (candidates.length < candidateMealSlots) {
+      notices.add(NutritionPlanNotice.limitedDailyVariety);
+    }
+    if (profile.budget != RelativeFoodCost.unknown) {
+      notices.add(NutritionPlanNotice.budgetPreferenceNotApplied);
+    }
+    if (trainingWeekdays.isNotEmpty) {
+      notices.add(NutritionPlanNotice.trainingDaysAreContextOnly);
+    }
+
     final firstDay = DateTime(weekStart.year, weekStart.month, weekStart.day);
     final days = <MealPlanDay>[];
     for (var dayIndex = 0; dayIndex < 7; dayIndex++) {
@@ -308,6 +330,7 @@ class NutritionWeekPlanner {
       catalogVersion: catalog.version,
       days: List.unmodifiable(days),
       shoppingList: _shoppingList(days),
+      notices: Set.unmodifiable(notices),
     );
     return MealPlanGenerationResult(
       MealPlanGenerationStatus.generated,
