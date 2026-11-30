@@ -36,6 +36,17 @@ Mantener el fallback actual de catálogo curado y accesibilidad `unknown` cuando
 
 Una vez aprobada la estrategia de derechos y los mínimos de cobertura, elegir un feed minorista representativo para la cesta de alimentos de cada piloto. En particular, confirmar explícitamente uso comercial para FAO/FPMA y DANE SIPSA, revisar los términos ODbL de Open Prices, y buscar una fuente/mercado minorista autorizado para República Dominicana, Colombia, México y Argentina. Hasta entonces no publicar snapshots experimentales ni cambiar el ranking.
 
+## Cruce con el catálogo MVP (#137)
+
+La revisión del catálogo local del 30 de noviembre de 2026 confirma 31 alimentos y
+11 recetas; los 31 alimentos tienen acceso/coste desconocidos y no registran
+procedencia regional. Por ello no hay una base local con la que validar ahora
+los mínimos de cobertura o alimentar un ranking con las fuentes comparadas aquí.
+El planificador conserva `unknown` y sigue aplicando restricciones sin depender
+de los feeds. Ver [catalog-audit-137.md](catalog-audit-137.md). Esta comprobación
+no actualiza las cifras de cobertura de los proveedores, cuya fecha de
+verificación permanece indicada en la sección de evidencia.
+
 ## Referencias consultadas
 
 - [HAPI: Food Prices & Market Monitor](https://hdx-hapi.readthedocs.io/en/latest/data_usage_guides/food_security_nutrition_and_poverty/)
