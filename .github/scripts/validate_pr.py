@@ -1,8 +1,9 @@
 import json
 import os
-import re
 import subprocess
 import sys
+
+from pr_policy import find_issue_references
 
 
 def gh(path):
@@ -20,11 +21,11 @@ pr_number = int(os.environ["PR_NUMBER"])
 branch = os.environ["HEAD_REF"]
 body = os.environ.get("PR_BODY") or ""
 pr = gh(f"repos/{repo}/pulls/{pr_number}")
-issue_reference = r"(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?|refs?)"
-references = re.findall(rf"(?im)^\s*{issue_reference}\s+#(\d+)\b", body)
-if len(set(references)) != 1:
-    sys.exit("PR must reference exactly one issue using 'Closes #N'.")
-issue_number = int(references[0])
+references = find_issue_references(body)
+if len(references) != 1:
+    sys.exit("PR must reference exactly one issue with 'Closes #N' or 'Refs #N'.")
+reference_type, issue_number_text = references[0]
+issue_number = int(issue_number_text)
 issue = gh(f"repos/{repo}/issues/{issue_number}")
 if "pull_request" in issue:
     sys.exit("The referenced item is a pull request, not an issue.")
@@ -32,10 +33,9 @@ open_prs = gh_paginated(f"repos/{repo}/pulls?state=open&per_page=100")
 labels = {item["name"] for item in issue["labels"]}
 same_pr_is_in_review = "status:in-review" in labels and any(
     other["number"] == pr_number
-    and str(issue_number)
-    in re.findall(
-        rf"(?im)^\s*{issue_reference}\s+#(\d+)\b",
-        other.get("body") or "",
+    and any(
+        int(number) == issue_number
+        for _, number in find_issue_references(other.get("body") or "")
     )
     for other in open_prs
 )
@@ -51,6 +51,13 @@ for other in open_prs:
     if other["number"] == pr_number:
         continue
     other_body = other.get("body") or ""
-    if str(issue_number) in re.findall(rf"(?im)^\s*{issue_reference}\s+#(\d+)\b", other_body):
+    if any(
+        int(number) == issue_number
+        for _, number in find_issue_references(other_body)
+    ):
         sys.exit(f"Another open PR #{other['number']} already targets issue #{issue_number}.")
-print(f"PR #{pr_number} satisfies the contribution policy for issue #{issue_number}.")
+completion = "complete" if reference_type.lower() != "refs" else "partial"
+print(
+    f"PR #{pr_number} satisfies the contribution policy for {completion} work "
+    f"on issue #{issue_number}."
+)
