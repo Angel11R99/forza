@@ -15,6 +15,12 @@
 - Las comidas guardan cantidades en gramos y estimaciones derivadas del asset;
   los nutrientes incompletos permanecen como desconocidos. La lista suma gramos
   por alimento y no presenta precios ni tiendas.
+- Si no hay recetas seguras distintas para completar cada comida del día, el
+  plan conserva las restricciones y comunica que algunas opciones se repiten.
+- Cuando se eligió un presupuesto, la pantalla aclara que no pudo influir en el
+  menú porque el catálogo no contiene costes verificados. Los días de
+  entrenamiento se describen como contexto; las comidas y porciones no se
+  ajustan al ejercicio.
 
 ## Brechas frente a #139
 
@@ -30,6 +36,9 @@
   horarios. No se debe presentar el menú como periodizado según el ejercicio.
 - Hacen falta evidencia y fixtures para países y presupuestos, alergias,
   catálogo parcial, equivalencias, lista de compras y preservación de historial.
+- La diversidad se avisa cuando el conjunto seguro no alcanza para cubrir las
+  comidas diarias, pero todavía no se optimiza con ranking de nutrientes o
+  coste; los objetivos de #138 siguen bloqueados para revisión profesional.
 
 El comportamiento de restricciones es explícito y conservador. La cobertura
 regional y la utilidad nutricional del ranking siguen bloqueadas por las

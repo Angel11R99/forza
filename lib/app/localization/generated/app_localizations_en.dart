@@ -3291,6 +3291,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Showing general options; local availability is not confirmed.';
 
   @override
+  String get nutritionPlanLimitedVariety =>
+      'There are too few compatible recipes for every meal, so some repeat. We don’t remove your restrictions to fill the menu.';
+
+  @override
+  String get nutritionPlanBudgetNotApplied =>
+      'We couldn’t apply a budget because the catalog has no verified food costs.';
+
+  @override
+  String get nutritionPlanTrainingContextOnly =>
+      'Training days are shown for context; meals and portions are not adjusted for exercise.';
+
+  @override
   String get nutritionTabToday => 'Today';
 
   @override
