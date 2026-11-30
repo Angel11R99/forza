@@ -8,6 +8,7 @@ import 'theme/app_theme.dart';
 import 'localization/locale_controller.dart';
 import 'localization/generated/app_localizations.dart';
 import '../ui/core/widgets/launch_reveal.dart';
+import '../ui/core/feedback/app_feedback.dart';
 
 class ForzaApp extends StatefulWidget {
   const ForzaApp({super.key});
@@ -40,6 +41,7 @@ class _ForzaAppState extends State<ForzaApp> {
       listenable: Listenable.merge([_appearance, _localeController]),
       builder: (context, _) => MaterialApp(
         title: 'FORZA',
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
