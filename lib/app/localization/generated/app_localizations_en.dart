@@ -3381,6 +3381,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionFoodSearchEmpty => 'No foods match your search.';
 
   @override
+  String get productLookupTitle => 'Packaged product';
+
+  @override
+  String get productLookupDescription =>
+      'Scan the barcode or enter it manually. Only the barcode is sent to Open Food Facts; we do not send photos or profile data.';
+
+  @override
+  String get productLookupScan => 'Scan barcode';
+
+  @override
+  String get productLookupManualCode => 'Barcode';
+
+  @override
+  String get productLookupManualHint =>
+      'You can also scan with the camera. An internet connection is needed to look up new products.';
+
+  @override
+  String get productLookupSearch => 'Look up product';
+
+  @override
+  String get productLookupSearching => 'Searching…';
+
+  @override
+  String get productLookupInvalidBarcode =>
+      'This barcode is invalid. Check the digits and try again.';
+
+  @override
+  String get productLookupUnavailable =>
+      'The catalog could not be reached. Check your connection and try again.';
+
+  @override
+  String get productLookupNotFound =>
+      'We couldn’t find this product. You can search and log a food from the local catalog.';
+
+  @override
+  String get productLookupPer100g => 'Values reported per 100 g (estimates)';
+
+  @override
+  String get productLookupIngredientsMissing =>
+      'The ingredient list is unavailable.';
+
+  @override
+  String get productLookupAllergens => 'Declared allergens';
+
+  @override
+  String get productLookupAllergensUnknown =>
+      'Allergen information is unavailable. Check the package and confirm with the manufacturer.';
+
+  @override
+  String get productLookupVerifyLabel =>
+      'Data is contributed by third parties and may be incomplete or outdated. It is not used to recommend foods. Always check the package. It does not guarantee allergen or cross-contact safety.';
+
+  @override
+  String get productLookupAttribution =>
+      'Source: Open Food Facts · ODbL and Database Contents License.';
+
+  @override
+  String productLookupUpdated(String date) {
+    return 'Lookup: $date';
+  }
+
+  @override
+  String get productLookupUseProduct => 'Confirm and log';
+
+  @override
+  String get productLookupScanAnother => 'Scan another product';
+
+  @override
+  String get nutritionNutrientEnergy => 'Energy (kcal)';
+
+  @override
+  String get nutritionNutrientProtein => 'Protein (g)';
+
+  @override
+  String get nutritionNutrientFat => 'Fat (g)';
+
+  @override
+  String get nutritionNutrientCarbohydrate => 'Carbohydrate (g)';
+
+  @override
+  String get nutritionNutrientFiber => 'Fiber (g)';
+
+  @override
+  String get nutritionNutrientSugars => 'Sugars (g)';
+
+  @override
+  String get nutritionNutrientSodium => 'Sodium (mg)';
+
+  @override
   String get nutritionLogGrams => 'Amount in grams';
 
   @override
