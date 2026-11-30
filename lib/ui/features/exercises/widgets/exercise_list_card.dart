@@ -30,6 +30,7 @@ class ExerciseListCard extends StatelessWidget {
     );
 
     return AppSurfaceCard(
+      expand: true,
       padding: EdgeInsets.zero,
       child: Semantics(
         button: true,

@@ -279,6 +279,7 @@ class _ActivityViewState extends State<ActivityView> {
                 ),
                 const SizedBox(height: AppSpacing.x8),
                 AppSurfaceCard(
+                  expand: true,
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.x4,
                     AppSpacing.x2,
@@ -805,6 +806,7 @@ class _DayDetailCard extends StatelessWidget {
 
     if (session == null) {
       return AppSurfaceCard(
+        expand: true,
         padding: const EdgeInsets.all(AppSpacing.x6),
         child: Row(
           children: [
@@ -837,6 +839,7 @@ class _DayDetailCard extends StatelessWidget {
     }
 
     return AppSurfaceCard(
+      expand: true,
       padding: const EdgeInsets.all(AppSpacing.x6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

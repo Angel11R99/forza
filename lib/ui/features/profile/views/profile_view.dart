@@ -620,6 +620,7 @@ class _AccountIdentityCard extends StatelessWidget {
     final hasDisplayName = displayName != null && displayName.isNotEmpty;
 
     return AppSurfaceCard(
+      expand: true,
       padding: const EdgeInsets.all(AppSpacing.x4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -723,6 +724,7 @@ class _ProfileSection extends StatelessWidget {
         Text(title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: AppSpacing.x3),
         AppSurfaceCard(
+          expand: true,
           padding: EdgeInsets.zero,
           child: Column(
             children: [

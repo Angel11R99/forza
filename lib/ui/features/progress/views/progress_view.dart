@@ -135,6 +135,7 @@ class _ProgressViewState extends State<ProgressView> {
                 ],
                 const SizedBox(height: AppSpacing.x8),
                 AppSurfaceCard(
+                  expand: true,
                   padding: const EdgeInsets.all(AppSpacing.x6),
                   child: recentSessions.isEmpty
                       ? Column(
@@ -269,6 +270,7 @@ class _ProgressViewState extends State<ProgressView> {
                 ),
                 if (widget.goals.isEmpty)
                   AppSurfaceCard(
+                    expand: true,
                     child: Text(
                       context.l10n.progressGoalDescription,
                       style: Theme.of(context).textTheme.bodyMedium,
@@ -293,6 +295,7 @@ class _ProgressViewState extends State<ProgressView> {
                   onAction: _openBodyEvolution,
                 ),
                 AppSurfaceCard(
+                  expand: true,
                   padding: EdgeInsets.zero,
                   child: InkWell(
                     onTap: _openBodyEvolution,
@@ -417,6 +420,7 @@ class _ProgressViewState extends State<ProgressView> {
                 const SizedBox(height: AppSpacing.x2),
                 if (historySessions.isEmpty)
                   AppSurfaceCard(
+                    expand: true,
                     child: Row(
                       children: [
                         const Icon(Icons.event_available_outlined, size: 26),
@@ -600,6 +604,7 @@ class _PersonalGoalCard extends StatelessWidget {
             weightFromKilograms(goal.targetValue, preferences.weightUnit),
           );
     return AppSurfaceCard(
+      expand: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -667,6 +672,7 @@ class _SessionHistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final localeName = Localizations.localeOf(context).toLanguageTag();
     return AppSurfaceCard(
+      expand: true,
       padding: EdgeInsets.zero,
       child: Semantics(
         button: true,
@@ -791,6 +797,7 @@ class _NutritionProgressPanelState extends State<_NutritionProgressPanel> {
         onAction: _loading ? null : _load,
       ),
       AppSurfaceCard(
+        expand: true,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _failed
@@ -950,6 +957,7 @@ class _ProgressDestinationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppSurfaceCard(
+    expand: true,
     padding: EdgeInsets.zero,
     child: InkWell(
       onTap: onTap,
