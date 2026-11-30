@@ -23,6 +23,58 @@ void main() {
         InMemorySharedPreferencesAsync.withData({});
   });
 
+  testWidgets('meal information opens from the recommendation card', (
+    tester,
+  ) async {
+    final profileRepository = ProfileSettingsRepository(
+      storage: _MemoryStorage(),
+    );
+    await profileRepository.saveNutritionProfile(
+      NutritionProfile(
+        id: 'meal-info-profile',
+        version: 1,
+        updatedAt: DateTime.now(),
+        mealsPerDay: 3,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: AppTheme.light,
+        localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: NutritionHomePage(
+          profileRepository: profileRepository,
+          reviewRepository: NutritionReviewRepository(
+            storage: _MemoryStorage(),
+          ),
+          trainingSettings: const TrainingSettings(),
+          catalogRepository: NutritionCatalogRepository(
+            loadAsset: () async => _catalogJson,
+          ),
+          mealLogRepository: NutritionMealLogRepository(
+            storage: _MealLogMemoryStorage(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final info = find.byTooltip('Why this meal?').first;
+    expect(info, findsOneWidget);
+    await tester.tap(info);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Banana bowl'), findsNWidgets(2));
+    expect(find.text('Ingredients and estimated contribution'), findsOneWidget);
+    expect(find.text('Open source: Fixture'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('creates, favorites and quick logs a private recipe snapshot', (
     tester,
   ) async {

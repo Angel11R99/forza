@@ -6266,6 +6266,84 @@ abstract class AppLocalizations {
   /// **'Sodium (mg)'**
   String get nutritionNutrientSodium;
 
+  /// No description provided for @nutritionNutrientCalcium.
+  ///
+  /// In en, this message translates to:
+  /// **'Calcium (mg)'**
+  String get nutritionNutrientCalcium;
+
+  /// No description provided for @nutritionNutrientIron.
+  ///
+  /// In en, this message translates to:
+  /// **'Iron (mg)'**
+  String get nutritionNutrientIron;
+
+  /// No description provided for @nutritionNutrientPotassium.
+  ///
+  /// In en, this message translates to:
+  /// **'Potassium (mg)'**
+  String get nutritionNutrientPotassium;
+
+  /// No description provided for @nutritionNutrientVitaminC.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin C (mg)'**
+  String get nutritionNutrientVitaminC;
+
+  /// No description provided for @nutritionNutrientVitaminA.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin A (µg)'**
+  String get nutritionNutrientVitaminA;
+
+  /// No description provided for @nutritionNutrientVitaminB12.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin B12 (µg)'**
+  String get nutritionNutrientVitaminB12;
+
+  /// No description provided for @nutritionMealInfoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this meal?'**
+  String get nutritionMealInfoAction;
+
+  /// No description provided for @nutritionMealRecommendationReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This meal is included because it matches your saved food filters (if you set any) and is part of the catalog rotation. The planner does not score it against your weight goal, workout, or a daily nutrient target.'**
+  String get nutritionMealRecommendationReason;
+
+  /// No description provided for @nutritionMealIngredientDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients and estimated contribution'**
+  String get nutritionMealIngredientDetails;
+
+  /// No description provided for @nutritionMealTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated total for this meal'**
+  String get nutritionMealTotal;
+
+  /// No description provided for @nutritionMealEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Values use the available catalog data for each food and the listed amount. Missing data is omitted, not inferred. These are informational estimates, not targets or medical advice.'**
+  String get nutritionMealEstimateNote;
+
+  /// No description provided for @nutritionMealNoNutrientValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrient values are unavailable for this food.'**
+  String get nutritionMealNoNutrientValues;
+
+  /// No description provided for @nutritionMealSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source: {source}'**
+  String nutritionMealSource(String source);
+
   /// No description provided for @nutritionLogGrams.
   ///
   /// In en, this message translates to:
