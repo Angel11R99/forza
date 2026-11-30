@@ -116,7 +116,8 @@ class _AppScaffoldState extends State<AppScaffold>
         widget.accountAuthViewModel ??
         AccountAuthViewModel(repository: GoogleAccountAuthRepository());
     _workoutReminderRepository =
-        widget.workoutReminderRepository ?? WorkoutReminderRepository();
+        widget.workoutReminderRepository ??
+        WorkoutReminderRepository(onNotificationTap: _handleNotificationTap);
     if (Firebase.apps.isNotEmpty) {
       final database = AppDatabase.instance;
       final workoutLogRepository = WorkoutLogRepository(database: database);
@@ -263,6 +264,12 @@ class _AppScaffoldState extends State<AppScaffold>
     if (!_viewModel.isReady) return;
     final title = context.l10n.workoutReminderNotificationTitle;
     final body = context.l10n.workoutReminderNotificationBody;
+    final mealTitle = context.l10n.nutritionMealReminderNotificationTitle;
+    final mealBody = context.l10n.nutritionMealReminderNotificationBody;
+    final hydrationTitle =
+        context.l10n.nutritionHydrationReminderNotificationTitle;
+    final hydrationBody =
+        context.l10n.nutritionHydrationReminderNotificationBody;
     final currentSettings =
         settings ?? await _profileSettingsRepository.loadNotifications();
     await _workoutReminderRepository.synchronize(
@@ -270,6 +277,10 @@ class _AppScaffoldState extends State<AppScaffold>
       sessions: _viewModel.scheduledSessions,
       title: title,
       body: body,
+      mealTitle: mealTitle,
+      mealBody: mealBody,
+      hydrationTitle: hydrationTitle,
+      hydrationBody: hydrationBody,
     );
   }
 
@@ -285,7 +296,9 @@ class _AppScaffoldState extends State<AppScaffold>
     NotificationSettings previous,
     NotificationSettings updated,
   ) async {
-    if (updated.workoutReminders &&
+    if ((updated.workoutReminders ||
+            updated.mealReminders ||
+            updated.hydrationReminders) &&
         !await _workoutReminderRepository.requestPermission()) {
       return false;
     }
@@ -302,6 +315,14 @@ class _AppScaffoldState extends State<AppScaffold>
       throw const WorkoutReminderSyncException();
     }
     return true;
+  }
+
+  void _handleNotificationTap(String? payload) {
+    if (payload?.startsWith('forza:nutrition:') ?? false) {
+      unawaited(_openNutrition());
+    } else if (payload?.startsWith('forza:workout:') ?? false) {
+      if (mounted) setState(() => _selectedIndex = 1);
+    }
   }
 
   void _showReminderScheduleError() {

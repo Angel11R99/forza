@@ -1253,6 +1253,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReminderTime => 'Reminder time';
 
   @override
+  String get profileNutritionReminders => 'Nutrition reminders';
+
+  @override
+  String get profileNutritionRemindersDescription =>
+      'Optional local reminders for a meal or a drink. Your device may delay or suppress notifications.';
+
+  @override
+  String get profileNutritionReminderNotice =>
+      'The notification will not mention what you ate or drank. Delivery is not guaranteed.';
+
+  @override
+  String get profileMealReminders => 'Meal reminder';
+
+  @override
+  String get profileHydrationReminders => 'Hydration reminder';
+
+  @override
+  String get profileReminderDays => 'Repeat on';
+
+  @override
+  String get nutritionMealReminderNotificationTitle => 'FORZA · meal reminder';
+
+  @override
+  String get nutritionMealReminderNotificationBody =>
+      'If it helps, take a moment to log a meal.';
+
+  @override
+  String get nutritionHydrationReminderNotificationTitle =>
+      'FORZA · hydration reminder';
+
+  @override
+  String get nutritionHydrationReminderNotificationBody =>
+      'If it helps, you can log a drink.';
+
+  @override
   String get profileWeeklySummary => 'Weekly summary';
 
   @override

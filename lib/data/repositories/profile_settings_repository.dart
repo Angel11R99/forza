@@ -244,13 +244,43 @@ class ProfileSettingsRepository {
     final workoutReminders = json['workoutReminders'];
     final hour = json['reminderHour'];
     final minute = json['reminderMinute'];
+    final mealReminders = json['mealReminders'] ?? false;
+    final mealHour = json['mealReminderHour'] ?? 12;
+    final mealMinute = json['mealReminderMinute'] ?? 30;
+    final hydrationReminders = json['hydrationReminders'] ?? false;
+    final hydrationHour = json['hydrationReminderHour'] ?? 10;
+    final hydrationMinute = json['hydrationReminderMinute'] ?? 0;
+    final rawDays = json['reminderDays'];
+    final days = rawDays == null
+        ? const {1, 2, 3, 4, 5, 6, 7}
+        : rawDays is List
+        ? rawDays.whereType<int>().toSet()
+        : <int>{};
+    final invalidDays =
+        rawDays != null && (rawDays is! List || days.length != rawDays.length);
     if (workoutReminders is! bool ||
         hour is! int ||
         hour < 0 ||
         hour > 23 ||
         minute is! int ||
         minute < 0 ||
-        minute > 59) {
+        minute > 59 ||
+        mealReminders is! bool ||
+        mealHour is! int ||
+        mealHour < 0 ||
+        mealHour > 23 ||
+        mealMinute is! int ||
+        mealMinute < 0 ||
+        mealMinute > 59 ||
+        hydrationReminders is! bool ||
+        hydrationHour is! int ||
+        hydrationHour < 0 ||
+        hydrationHour > 23 ||
+        hydrationMinute is! int ||
+        hydrationMinute < 0 ||
+        hydrationMinute > 59 ||
+        invalidDays ||
+        days.any((day) => day < 1 || day > 7)) {
       throw const FormatException(
         'Las preferencias de notificaciones no son válidas.',
       );
@@ -259,20 +289,39 @@ class ProfileSettingsRepository {
       workoutReminders: workoutReminders,
       reminderHour: hour,
       reminderMinute: minute,
+      mealReminders: mealReminders,
+      mealReminderHour: mealHour,
+      mealReminderMinute: mealMinute,
+      hydrationReminders: hydrationReminders,
+      hydrationReminderHour: hydrationHour,
+      hydrationReminderMinute: hydrationMinute,
+      reminderDays: Set.unmodifiable(days),
     );
   }
 
   Future<void> saveNotifications(NotificationSettings settings) async {
-    if (settings.reminderHour < 0 ||
-        settings.reminderHour > 23 ||
-        settings.reminderMinute < 0 ||
-        settings.reminderMinute > 59) {
+    bool validTime(int hour, int minute) =>
+        hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+    if (!validTime(settings.reminderHour, settings.reminderMinute) ||
+        !validTime(settings.mealReminderHour, settings.mealReminderMinute) ||
+        !validTime(
+          settings.hydrationReminderHour,
+          settings.hydrationReminderMinute,
+        ) ||
+        settings.reminderDays.any((day) => day < 1 || day > 7)) {
       throw ArgumentError('Unsupported reminder time.');
     }
     await _write(_notificationSettingsKey, {
       'workoutReminders': settings.workoutReminders,
       'reminderHour': settings.reminderHour,
       'reminderMinute': settings.reminderMinute,
+      'mealReminders': settings.mealReminders,
+      'mealReminderHour': settings.mealReminderHour,
+      'mealReminderMinute': settings.mealReminderMinute,
+      'hydrationReminders': settings.hydrationReminders,
+      'hydrationReminderHour': settings.hydrationReminderHour,
+      'hydrationReminderMinute': settings.hydrationReminderMinute,
+      'reminderDays': settings.reminderDays.toList()..sort(),
     });
   }
 

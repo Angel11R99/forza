@@ -25,10 +25,13 @@ abstract interface class LocalNotificationService {
 }
 
 class FlutterLocalNotificationService implements LocalNotificationService {
-  FlutterLocalNotificationService({FlutterLocalNotificationsPlugin? plugin})
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  FlutterLocalNotificationService({
+    FlutterLocalNotificationsPlugin? plugin,
+    this.onNotificationTap,
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final void Function(String? payload)? onNotificationTap;
 
   bool get _supportsWorkoutReminders =>
       !kIsWeb &&
@@ -51,6 +54,8 @@ class FlutterLocalNotificationService implements LocalNotificationService {
           defaultPresentSound: true,
         ),
       ),
+      onDidReceiveNotificationResponse: (response) =>
+          onNotificationTap?.call(response.payload),
     );
   }
 
@@ -129,10 +134,9 @@ class FlutterLocalNotificationService implements LocalNotificationService {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
-          'forza_workout_reminders',
-          'Entrenamientos / Workouts',
-          channelDescription:
-              'Recordatorios locales de FORZA / FORZA workout reminders',
+          'forza_local_reminders',
+          'Recordatorios FORZA / FORZA reminders',
+          channelDescription: 'Recordatorios locales de entrenamiento y nutrición / Local workout and nutrition reminders',
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
         ),

@@ -498,6 +498,17 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     hour: widget.settings.reminderHour,
     minute: widget.settings.reminderMinute,
   );
+  late bool _mealReminders = widget.settings.mealReminders;
+  late TimeOfDay _mealReminderTime = TimeOfDay(
+    hour: widget.settings.mealReminderHour,
+    minute: widget.settings.mealReminderMinute,
+  );
+  late bool _hydrationReminders = widget.settings.hydrationReminders;
+  late TimeOfDay _hydrationReminderTime = TimeOfDay(
+    hour: widget.settings.hydrationReminderHour,
+    minute: widget.settings.hydrationReminderMinute,
+  );
+  late Set<int> _reminderDays = {...widget.settings.reminderDays};
 
   @override
   Widget build(BuildContext context) {
@@ -550,6 +561,107 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.x4),
+            Text(
+              context.l10n.profileNutritionReminders,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: AppSpacing.x2),
+            Text(
+              context.l10n.profileNutritionRemindersDescription,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: AppSpacing.x3),
+            AppSurfaceCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: Text(context.l10n.profileMealReminders),
+                    subtitle: Text(context.l10n.profileNutritionReminderNotice),
+                    value: _mealReminders,
+                    onChanged: (value) =>
+                        setState(() => _mealReminders = value),
+                  ),
+                  if (_mealReminders) ...[
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.restaurant_outlined),
+                      title: Text(context.l10n.profileReminderTime),
+                      trailing: Text(
+                        formatDeviceTimeOfDay(context, _mealReminderTime),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      onTap: () => _pickNutritionReminderTime(
+                        _mealReminderTime,
+                        (value) => _mealReminderTime = value,
+                      ),
+                    ),
+                  ],
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    title: Text(context.l10n.profileHydrationReminders),
+                    subtitle: Text(context.l10n.profileNutritionReminderNotice),
+                    value: _hydrationReminders,
+                    onChanged: (value) =>
+                        setState(() => _hydrationReminders = value),
+                  ),
+                  if (_hydrationReminders) ...[
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.water_drop_outlined),
+                      title: Text(context.l10n.profileReminderTime),
+                      trailing: Text(
+                        formatDeviceTimeOfDay(context, _hydrationReminderTime),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      onTap: () => _pickNutritionReminderTime(
+                        _hydrationReminderTime,
+                        (value) => _hydrationReminderTime = value,
+                      ),
+                    ),
+                  ],
+                  if (_mealReminders || _hydrationReminders) ...[
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.x4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.l10n.profileReminderDays),
+                          const SizedBox(height: AppSpacing.x2),
+                          Wrap(
+                            spacing: AppSpacing.x1,
+                            runSpacing: AppSpacing.x1,
+                            children: [
+                              for (var day = 1; day <= 7; day++)
+                                FilterChip(
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.padded,
+                                  label: Text(
+                                    MaterialLocalizations.of(context)
+                                        .narrowWeekdays[day % 7],
+                                  ),
+                                  selected: _reminderDays.contains(day),
+                                  onSelected: (selected) {
+                                    setState(() {
+                                      if (selected) {
+                                        _reminderDays.add(day);
+                                      } else {
+                                        _reminderDays.remove(day);
+                                      }
+                                    });
+                                  },
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -560,6 +672,13 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
             workoutReminders: _workoutReminders,
             reminderHour: _reminderTime.hour,
             reminderMinute: _reminderTime.minute,
+            mealReminders: _mealReminders,
+            mealReminderHour: _mealReminderTime.hour,
+            mealReminderMinute: _mealReminderTime.minute,
+            hydrationReminders: _hydrationReminders,
+            hydrationReminderHour: _hydrationReminderTime.hour,
+            hydrationReminderMinute: _hydrationReminderTime.minute,
+            reminderDays: Set.unmodifiable(_reminderDays),
           ),
         ),
       ),
@@ -572,6 +691,14 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
       initialTime: _reminderTime,
     );
     if (picked != null) setState(() => _reminderTime = picked);
+  }
+
+  Future<void> _pickNutritionReminderTime(
+    TimeOfDay current,
+    ValueChanged<TimeOfDay> onPicked,
+  ) async {
+    final picked = await showTimePicker(context: context, initialTime: current);
+    if (picked != null) setState(() => onPicked(picked));
   }
 }
 
