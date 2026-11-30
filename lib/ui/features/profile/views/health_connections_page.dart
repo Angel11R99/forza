@@ -326,7 +326,7 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
                           }),
                           controlAffinity: ListTileControlAffinity.leading,
                           contentPadding: EdgeInsets.zero,
-                          minTileHeight: 56,
+                          minTileHeight: 72,
                         ),
                       ),
                     if (_hasConnection && _selected.isNotEmpty)

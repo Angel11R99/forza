@@ -180,6 +180,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       decoration: InputDecoration(
                         labelText: l10n.nutritionProfileAge,
                         helperText: l10n.nutritionProfileOptional,
+                        helperMaxLines: 2,
                       ),
                       validator: (value) {
                         final text = value?.trim() ?? '';
@@ -199,6 +200,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       decoration: InputDecoration(
                         labelText: l10n.nutritionProfileHeight,
                         helperText: l10n.nutritionProfileHeightHint,
+                        helperMaxLines: 2,
                       ),
                       validator: (value) {
                         final text = value?.trim().replaceAll(',', '.') ?? '';
@@ -214,7 +216,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       l10n.nutritionProfilePreferencesSection,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    const SizedBox(height: AppSpacing.formLabelControl),
+                    const SizedBox(height: AppSpacing.formHeadingControl),
                     DropdownButtonFormField<NutritionGoal?>(
                       initialValue: _goal,
                       isExpanded: true,
@@ -271,12 +273,12 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       onChanged: (value) =>
                           setState(() => _bodyType = value ?? _bodyType),
                     ),
-                    const SizedBox(height: AppSpacing.formLabelControl),
+                    const SizedBox(height: AppSpacing.formHelp),
                     Text(
                       l10n.nutritionProfileSomatotypeNote,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    const SizedBox(height: AppSpacing.formLabelControl),
+                    const SizedBox(height: AppSpacing.formHelp),
                     DropdownButtonFormField<RelativeFoodCost>(
                       initialValue: _budget,
                       isExpanded: true,
@@ -325,6 +327,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       decoration: InputDecoration(
                         labelText: l10n.nutritionProfileRegion,
                         helperText: l10n.nutritionProfileRegionHint,
+                        helperMaxLines: 3,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.formSection),
@@ -338,6 +341,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       decoration: InputDecoration(
                         labelText: l10n.nutritionProfileAllergies,
                         helperText: l10n.nutritionProfileListHint,
+                        helperMaxLines: 2,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.formField),
@@ -346,6 +350,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       decoration: InputDecoration(
                         labelText: l10n.nutritionProfileIntolerances,
                         helperText: l10n.nutritionProfileListHint,
+                        helperMaxLines: 2,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.formField),
@@ -354,6 +359,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       decoration: InputDecoration(
                         labelText: l10n.nutritionProfileExcluded,
                         helperText: l10n.nutritionProfileListHint,
+                        helperMaxLines: 2,
                       ),
                     ),
                     if (_catalog case final catalog?) ...[

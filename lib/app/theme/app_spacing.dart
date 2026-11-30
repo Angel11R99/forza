@@ -10,7 +10,9 @@ abstract final class AppSpacing {
   // Semantic form rhythm. Keep labels close to their controls and separate
   // related fields from the next section without hardcoding screen-specific gaps.
   static const formLabelControl = x2;
+  static const formHeadingControl = x4;
   static const formField = x3;
+  static const formHelp = x3;
   static const formSection = x6;
 
   static double pageGutter(double availableWidth) =>
