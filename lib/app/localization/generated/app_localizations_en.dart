@@ -3336,6 +3336,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionShoppingEmpty => 'Your shopping list is empty.';
 
   @override
+  String get nutritionMealPrepIntro =>
+      'This week\'s list · subtract what you already have and mark what you buy.';
+
+  @override
+  String nutritionMealPrepQuantities(
+    String needed,
+    String available,
+    String toBuy,
+  ) {
+    return 'Needed $needed g · At home $available g · To buy $toBuy g';
+  }
+
+  @override
+  String get nutritionMealPrepSetAvailable => 'Set amount on hand';
+
+  @override
+  String get nutritionMealPrepGrams => 'Amount available in grams';
+
+  @override
+  String get nutritionMealPrepInvalidAmount =>
+      'Enter an amount from 0 to 1,000,000 g.';
+
+  @override
+  String get nutritionMealPrepSaveError =>
+      'Could not save shopping list progress.';
+
+  @override
+  String get nutritionMealPrepLoadError =>
+      'Could not load shopping list progress.';
+
+  @override
   String get nutritionLoadError =>
       'We couldn’t load the meal catalog. Check local storage and try again.';
 

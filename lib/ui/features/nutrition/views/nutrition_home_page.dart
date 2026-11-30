@@ -9,6 +9,7 @@ import '../../../../data/repositories/nutrition_meal_log_repository.dart';
 import '../../../../data/repositories/hydration_repository.dart';
 import '../../../../data/repositories/nutrition_review_repository.dart';
 import '../../../../data/repositories/private_nutrition_recipe_repository.dart';
+import '../../../../data/repositories/nutrition_meal_prep_repository.dart';
 import '../../../../data/repositories/packaged_food_repository.dart';
 import '../../../../data/repositories/profile_settings_repository.dart';
 import '../../../../domain/models/nutrition/nutrition_catalog.dart';
@@ -58,6 +59,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
   late final _reviewRepository =
       widget.reviewRepository ?? NutritionReviewRepository();
   final _privateRecipeRepository = PrivateNutritionRecipeRepository();
+  final _mealPrepRepository = NutritionMealPrepRepository();
   NutritionProfile? _profile;
   NutritionCatalog? _catalog;
   NutritionWeekPlan? _plan;
@@ -738,7 +740,11 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
                   onLogPlannedMeal: _quickLogPlannedRecipe,
                   onQuickLog: _quickLogPrivateRecipe,
                 ),
-                _ShoppingTab(plan: plan, catalog: _catalog!),
+                _ShoppingTab(
+                  plan: plan,
+                  catalog: _catalog!,
+                  repository: _mealPrepRepository,
+                ),
                 _HistoryTab(
                   entries: _entries,
                   catalog: _catalog!,
@@ -2770,30 +2776,240 @@ String _entryName(
   return entry.foodId ?? entry.recipeId ?? entry.id;
 }
 
-class _ShoppingTab extends StatelessWidget {
-  const _ShoppingTab({required this.plan, required this.catalog});
+class _ShoppingTab extends StatefulWidget {
+  const _ShoppingTab({
+    required this.plan,
+    required this.catalog,
+    required this.repository,
+  });
 
   final NutritionWeekPlan plan;
   final NutritionCatalog catalog;
+  final NutritionMealPrepRepository repository;
+
+  @override
+  State<_ShoppingTab> createState() => _ShoppingTabState();
+}
+
+class _ShoppingTabState extends State<_ShoppingTab> {
+  MealPrepWeekState _state = const MealPrepWeekState();
+  bool _loading = true;
+  bool _failed = false;
+
+  DateTime get _weekStart => DateTime(
+    widget.plan.days.first.date.year,
+    widget.plan.days.first.date.month,
+    widget.plan.days.first.date.day,
+  );
+
+  String get _planScope => _shoppingPlanScope(widget.plan);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ShoppingTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldDate = oldWidget.plan.days.first.date;
+    if (oldDate.year != _weekStart.year ||
+        oldDate.month != _weekStart.month ||
+        oldDate.day != _weekStart.day ||
+        _shoppingPlanScope(oldWidget.plan) != _planScope) {
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final state = await widget.repository.load(_weekStart, _planScope);
+      if (!mounted) return;
+      setState(() {
+        _state = state;
+        _loading = false;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
+  }
+
+  Future<void> _setAvailable(ShoppingListItem item) async {
+    final initial = _state.availableGrams[item.foodId] ?? 0;
+    final grams = await showDialog<int>(
+      context: context,
+      builder: (_) => _MealPrepQuantityDialog(initialGrams: initial),
+    );
+    if (grams == null || !mounted) return;
+    try {
+      final state = await widget.repository.setAvailableGrams(
+        _weekStart,
+        _planScope,
+        item.foodId,
+        grams,
+      );
+      if (mounted) setState(() => _state = state);
+    } on Object {
+      if (mounted) AppFeedback.error(context.l10n.nutritionMealPrepSaveError);
+    }
+  }
+
+  Future<void> _setPurchased(ShoppingListItem item, bool purchased) async {
+    try {
+      final state = await widget.repository.setPurchased(
+        _weekStart,
+        _planScope,
+        item.foodId,
+        purchased,
+      );
+      if (mounted) setState(() => _state = state);
+    } on Object {
+      if (mounted) AppFeedback.error(context.l10n.nutritionMealPrepSaveError);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (plan.shoppingList.isEmpty) {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_failed) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(context.l10n.nutritionMealPrepLoadError),
+            TextButton(onPressed: _load, child: Text(context.l10n.commonRetry)),
+          ],
+        ),
+      );
+    }
+    if (widget.plan.shoppingList.isEmpty) {
       return Center(child: Text(context.l10n.nutritionShoppingEmpty));
     }
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.x4),
       children: [
-        for (final item in plan.shoppingList)
-          ListTile(
-            minTileHeight: 48,
-            contentPadding: EdgeInsets.zero,
-            title: Text(_foodName(context, item.foodId, catalog)),
-            trailing: Text('${_formatGrams(item.grams)} g'),
+        Text(context.l10n.nutritionMealPrepIntro),
+        const SizedBox(height: AppSpacing.x2),
+        for (final item in widget.plan.shoppingList) ...[
+          Builder(
+            builder: (context) {
+              final available = _state.availableGrams[item.foodId] ?? 0;
+              final required = item.grams;
+              final remaining = (required - available)
+                  .clamp(0, required)
+                  .toDouble();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.trailing,
+                    value: _state.purchasedFoodIds.contains(item.foodId),
+                    onChanged: (value) => _setPurchased(item, value ?? false),
+                    title: Text(
+                      _foodName(context, item.foodId, widget.catalog),
+                    ),
+                    subtitle: Text(
+                      context.l10n.nutritionMealPrepQuantities(
+                        _formatGrams(required),
+                        '$available',
+                        _formatGrams(remaining),
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => _setAvailable(item),
+                      icon: const Icon(Icons.kitchen_outlined),
+                      label: Text(context.l10n.nutritionMealPrepSetAvailable),
+                    ),
+                  ),
+                  const Divider(height: AppSpacing.x2),
+                ],
+              );
+            },
           ),
+        ],
       ],
     );
   }
+}
+
+class _MealPrepQuantityDialog extends StatefulWidget {
+  const _MealPrepQuantityDialog({required this.initialGrams});
+
+  final int initialGrams;
+
+  @override
+  State<_MealPrepQuantityDialog> createState() =>
+      _MealPrepQuantityDialogState();
+}
+
+class _MealPrepQuantityDialogState extends State<_MealPrepQuantityDialog> {
+  late final _amount = TextEditingController(
+    text: widget.initialGrams.toString(),
+  );
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(context.l10n.nutritionMealPrepSetAvailable),
+    content: TextField(
+      controller: _amount,
+      autofocus: true,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(
+        labelText: context.l10n.nutritionMealPrepGrams,
+        errorText: _invalid
+            ? context.l10n.nutritionMealPrepInvalidAmount
+            : null,
+      ),
+      onChanged: (_) {
+        if (_invalid) setState(() => _invalid = false);
+      },
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(context.l10n.commonCancel),
+      ),
+      FilledButton(
+        onPressed: () {
+          final grams = int.tryParse(_amount.text.trim());
+          if (grams == null || grams < 0 || grams > 1000000) {
+            setState(() => _invalid = true);
+            return;
+          }
+          Navigator.of(context).pop(grams);
+        },
+        child: Text(context.l10n.commonSave),
+      ),
+    ],
+  );
+}
+
+String _shoppingPlanScope(NutritionWeekPlan plan) {
+  final items = [
+    for (final item in plan.shoppingList)
+      '${item.foodId}:${item.grams.toStringAsFixed(2)}',
+  ]..sort();
+  return items.join('|');
 }
 
 class _MealCard extends StatelessWidget {
