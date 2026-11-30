@@ -5920,6 +5920,60 @@ abstract class AppLocalizations {
   /// **'Your shopping list is empty.'**
   String get nutritionShoppingEmpty;
 
+  /// No description provided for @nutritionEatingOutRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a meal eaten out'**
+  String get nutritionEatingOutRegister;
+
+  /// No description provided for @nutritionEatingOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal eaten away from home'**
+  String get nutritionEatingOutTitle;
+
+  /// No description provided for @nutritionEatingOutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Record what you ate. Leave nutrition information blank if you do not know it; it will not be calculated or presented as exact.'**
+  String get nutritionEatingOutDescription;
+
+  /// No description provided for @nutritionEatingOutName.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal description'**
+  String get nutritionEatingOutName;
+
+  /// No description provided for @nutritionEatingOutEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate calories (optional)'**
+  String get nutritionEatingOutEnergy;
+
+  /// No description provided for @nutritionEatingOutEnergyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved only when you enter your own estimate.'**
+  String get nutritionEatingOutEnergyHint;
+
+  /// No description provided for @nutritionEatingOutSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the establishment about ingredients and allergen cross-contact. FORZA cannot guarantee a dish is safe.'**
+  String get nutritionEatingOutSafety;
+
+  /// No description provided for @nutritionEatingOutInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the description and enter an estimate from 1 to 10,000 kcal.'**
+  String get nutritionEatingOutInvalid;
+
+  /// No description provided for @nutritionEatingOutSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the meal.'**
+  String get nutritionEatingOutSaveError;
+
   /// No description provided for @nutritionMealPrepIntro.
   ///
   /// In en, this message translates to:
