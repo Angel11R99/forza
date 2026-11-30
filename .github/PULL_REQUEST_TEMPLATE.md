@@ -1,4 +1,5 @@
 ## Resumen del cambio
 
 ## Issue relacionado
-Closes #
+<!-- Usa Closes #NN cuando el issue esté completo. Usa Refs #NN si el trabajo es parcial y debe seguir abierto. -->
+Refs #
