@@ -354,6 +354,7 @@ class MealEntry {
     this.quantityGrams,
     this.nutrientEstimates = const {},
     this.catalogVersion,
+    this.sourceSnapshot,
   });
 
   final String id;
@@ -367,6 +368,7 @@ class MealEntry {
   final double? quantityGrams;
   final Map<String, double?> nutrientEstimates;
   final String? catalogVersion;
+  final Map<String, Object?>? sourceSnapshot;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -380,6 +382,7 @@ class MealEntry {
     'quantityGrams': quantityGrams,
     'nutrientEstimates': nutrientEstimates,
     'catalogVersion': catalogVersion,
+    'sourceSnapshot': sourceSnapshot,
   };
 
   factory MealEntry.fromJson(Map<String, Object?> json) {
@@ -393,10 +396,12 @@ class MealEntry {
               .where((value) => value.name == typeText)
               .firstOrNull;
     final nutrients = json['nutrientEstimates'];
+    final sourceSnapshot = json['sourceSnapshot'];
     if (id is! String ||
         date == null ||
         type == null ||
-        (nutrients != null && nutrients is! Map)) {
+        (nutrients != null && nutrients is! Map) ||
+        (sourceSnapshot != null && sourceSnapshot is! Map)) {
       throw const FormatException('El registro de comida no es válido.');
     }
     final estimates = <String, double?>{};
@@ -425,6 +430,9 @@ class MealEntry {
       quantityGrams: quantity is num ? quantity.toDouble() : null,
       nutrientEstimates: Map.unmodifiable(estimates),
       catalogVersion: json['catalogVersion'] as String?,
+      sourceSnapshot: sourceSnapshot is Map
+          ? Map.unmodifiable(Map<String, Object?>.from(sourceSnapshot))
+          : null,
     );
     if (!item.isValid) {
       throw const FormatException('El registro de comida no es válido.');

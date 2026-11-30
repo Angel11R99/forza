@@ -55,6 +55,8 @@ dependencies:
   cloud_firestore: ^7.2.0
   health: ^14.0.0
   permission_handler: ^13.0.2
+  http: ^1.6.0
+  mobile_scanner: ^7.5.0
 
 dev_dependencies:
   flutter_test:

@@ -9,6 +9,7 @@ import '../../../../data/repositories/nutrition_meal_log_repository.dart';
 import '../../../../data/repositories/hydration_repository.dart';
 import '../../../../data/repositories/nutrition_review_repository.dart';
 import '../../../../data/repositories/private_nutrition_recipe_repository.dart';
+import '../../../../data/repositories/packaged_food_repository.dart';
 import '../../../../data/repositories/profile_settings_repository.dart';
 import '../../../../domain/models/nutrition/nutrition_catalog.dart';
 import '../../../../domain/models/nutrition/nutrition_models.dart';
@@ -19,6 +20,9 @@ import '../../../core/widgets/app_surface_card.dart';
 import '../../profile/models/profile_settings.dart';
 import '../../profile/views/nutrition_profile_page.dart';
 import 'nutrition_review_page.dart';
+import 'packaged_food_lookup_page.dart';
+
+const _packagedFoodLookupOption = '__packaged_food_lookup__';
 
 class NutritionHomePage extends StatefulWidget {
   const NutritionHomePage({
@@ -259,6 +263,10 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       builder: (_) => _FoodPickerSheet(foods: catalog.foods),
     );
     if (foodId == null || !mounted) return;
+    if (foodId == _packagedFoodLookupOption) {
+      await _addPackagedFood();
+      return;
+    }
     final grams = await showDialog<double>(
       context: context,
       builder: (_) => const _FoodAmountDialog(),
@@ -288,6 +296,45 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       if (mounted) {
         AppFeedback.error(context.l10n.nutritionLogSaveError);
       }
+    }
+  }
+
+  Future<void> _addPackagedFood() async {
+    final product = await Navigator.of(context).push<PackagedFoodProduct>(
+      MaterialPageRoute<PackagedFoodProduct>(
+        builder: (_) => const PackagedFoodLookupPage(),
+      ),
+    );
+    if (product == null || !mounted) return;
+    final grams = await showDialog<double>(
+      context: context,
+      builder: (_) => const _FoodAmountDialog(),
+    );
+    if (grams == null || !mounted) return;
+    final now = DateTime.now();
+    final entry = MealEntry(
+      id: 'manual:off:${product.barcode}:${now.microsecondsSinceEpoch}',
+      dateTime: now,
+      foodId: 'openfoodfacts:${product.barcode}',
+      notes: product.brand == null
+          ? product.name
+          : '${product.name} · ${product.brand}',
+      type: MealEntryType.manual,
+      quantityGrams: grams,
+      nutrientEstimates: Map.unmodifiable({
+        for (final code in nutritionNutrientCodes.keys)
+          code: product.nutrientsPer100g[code] == null
+              ? null
+              : product.nutrientsPer100g[code]! * grams / 100,
+      }),
+      catalogVersion: 'Open Food Facts v3',
+      sourceSnapshot: Map.unmodifiable(product.toMealSnapshot()),
+    );
+    try {
+      await _mealLogRepository.save(entry);
+      if (mounted) setState(() => _entries = [entry, ..._entries]);
+    } on Object {
+      if (mounted) AppFeedback.error(context.l10n.nutritionLogSaveError);
     }
   }
 
@@ -340,6 +387,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
           item.key: item.value == null ? null : item.value! * ratio,
       }),
       catalogVersion: entry.catalogVersion,
+      sourceSnapshot: entry.sourceSnapshot,
     );
     try {
       await _mealLogRepository.save(updated);
@@ -2696,6 +2744,10 @@ String _entryName(
   MealEntry entry,
   NutritionCatalog? catalog,
 ) {
+  if (entry.foodId?.startsWith('openfoodfacts:') == true &&
+      entry.notes?.isNotEmpty == true) {
+    return entry.notes!;
+  }
   if (entry.recipeId?.startsWith('private:') == true) {
     return entry.notes ?? entry.recipeId!.substring('private:'.length);
   }
@@ -2865,6 +2917,13 @@ class _FoodPickerSheetState extends State<_FoodPickerSheet> {
               Text(
                 context.l10n.nutritionLogAddFood,
                 style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.x2),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    Navigator.of(context).pop(_packagedFoodLookupOption),
+                icon: const Icon(Icons.qr_code_scanner_rounded),
+                label: Text(context.l10n.productLookupScan),
               ),
               const SizedBox(height: AppSpacing.x2),
               TextField(

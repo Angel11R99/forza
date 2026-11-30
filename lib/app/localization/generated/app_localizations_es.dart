@@ -3398,6 +3398,96 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nutritionFoodSearchEmpty => 'No hay alimentos que coincidan.';
 
   @override
+  String get productLookupTitle => 'Producto envasado';
+
+  @override
+  String get productLookupDescription =>
+      'Escanea el código o escríbelo. Solo enviamos el código de barras a Open Food Facts; no compartimos fotos ni datos de tu perfil.';
+
+  @override
+  String get productLookupScan => 'Escanear código de barras';
+
+  @override
+  String get productLookupManualCode => 'Código de barras';
+
+  @override
+  String get productLookupManualHint =>
+      'También puedes escanear con la cámara. Se requiere conexión a internet para consultar productos nuevos.';
+
+  @override
+  String get productLookupSearch => 'Buscar producto';
+
+  @override
+  String get productLookupSearching => 'Buscando…';
+
+  @override
+  String get productLookupInvalidBarcode =>
+      'El código no es válido. Revisa los dígitos e inténtalo de nuevo.';
+
+  @override
+  String get productLookupUnavailable =>
+      'No se pudo consultar el catálogo. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get productLookupNotFound =>
+      'No encontramos este producto. Puedes buscar y registrar un alimento del catálogo local.';
+
+  @override
+  String get productLookupPer100g =>
+      'Valores declarados por 100 g (aproximados)';
+
+  @override
+  String get productLookupIngredientsMissing =>
+      'La lista de ingredientes no está disponible.';
+
+  @override
+  String get productLookupAllergens => 'Alérgenos declarados';
+
+  @override
+  String get productLookupAllergensUnknown =>
+      'No hay información de alérgenos. Revisa el envase y confirma con el fabricante.';
+
+  @override
+  String get productLookupVerifyLabel =>
+      'Los datos son aportados por terceros, pueden estar incompletos o desactualizados y no se usan para recomendar alimentos. Comprueba siempre la etiqueta. No garantizan ausencia de alérgenos ni contaminación cruzada.';
+
+  @override
+  String get productLookupAttribution =>
+      'Fuente: Open Food Facts · Licencias ODbL y Database Contents License.';
+
+  @override
+  String productLookupUpdated(String date) {
+    return 'Consulta: $date';
+  }
+
+  @override
+  String get productLookupUseProduct => 'Confirmar y registrar';
+
+  @override
+  String get productLookupScanAnother => 'Escanear otro producto';
+
+  @override
+  String get nutritionNutrientEnergy => 'Energía (kcal)';
+
+  @override
+  String get nutritionNutrientProtein => 'Proteína (g)';
+
+  @override
+  String get nutritionNutrientFat => 'Grasa (g)';
+
+  @override
+  String get nutritionNutrientCarbohydrate => 'Carbohidratos (g)';
+
+  @override
+  String get nutritionNutrientFiber => 'Fibra (g)';
+
+  @override
+  String get nutritionNutrientSugars => 'Azúcares (g)';
+
+  @override
+  String get nutritionNutrientSodium => 'Sodio (mg)';
+
+  @override
   String get nutritionLogGrams => 'Cantidad en gramos';
 
   @override

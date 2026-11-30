@@ -5896,6 +5896,162 @@ abstract class AppLocalizations {
   /// **'No foods match your search.'**
   String get nutritionFoodSearchEmpty;
 
+  /// No description provided for @productLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaged product'**
+  String get productLookupTitle;
+
+  /// No description provided for @productLookupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the barcode or enter it manually. Only the barcode is sent to Open Food Facts; we do not send photos or profile data.'**
+  String get productLookupDescription;
+
+  /// No description provided for @productLookupScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get productLookupScan;
+
+  /// No description provided for @productLookupManualCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get productLookupManualCode;
+
+  /// No description provided for @productLookupManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also scan with the camera. An internet connection is needed to look up new products.'**
+  String get productLookupManualHint;
+
+  /// No description provided for @productLookupSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Look up product'**
+  String get productLookupSearch;
+
+  /// No description provided for @productLookupSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get productLookupSearching;
+
+  /// No description provided for @productLookupInvalidBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'This barcode is invalid. Check the digits and try again.'**
+  String get productLookupInvalidBarcode;
+
+  /// No description provided for @productLookupUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalog could not be reached. Check your connection and try again.'**
+  String get productLookupUnavailable;
+
+  /// No description provided for @productLookupNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t find this product. You can search and log a food from the local catalog.'**
+  String get productLookupNotFound;
+
+  /// No description provided for @productLookupPer100g.
+  ///
+  /// In en, this message translates to:
+  /// **'Values reported per 100 g (estimates)'**
+  String get productLookupPer100g;
+
+  /// No description provided for @productLookupIngredientsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The ingredient list is unavailable.'**
+  String get productLookupIngredientsMissing;
+
+  /// No description provided for @productLookupAllergens.
+  ///
+  /// In en, this message translates to:
+  /// **'Declared allergens'**
+  String get productLookupAllergens;
+
+  /// No description provided for @productLookupAllergensUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergen information is unavailable. Check the package and confirm with the manufacturer.'**
+  String get productLookupAllergensUnknown;
+
+  /// No description provided for @productLookupVerifyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Data is contributed by third parties and may be incomplete or outdated. It is not used to recommend foods. Always check the package. It does not guarantee allergen or cross-contact safety.'**
+  String get productLookupVerifyLabel;
+
+  /// No description provided for @productLookupAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: Open Food Facts · ODbL and Database Contents License.'**
+  String get productLookupAttribution;
+
+  /// No description provided for @productLookupUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookup: {date}'**
+  String productLookupUpdated(String date);
+
+  /// No description provided for @productLookupUseProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and log'**
+  String get productLookupUseProduct;
+
+  /// No description provided for @productLookupScanAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan another product'**
+  String get productLookupScanAnother;
+
+  /// No description provided for @nutritionNutrientEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy (kcal)'**
+  String get nutritionNutrientEnergy;
+
+  /// No description provided for @nutritionNutrientProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get nutritionNutrientProtein;
+
+  /// No description provided for @nutritionNutrientFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get nutritionNutrientFat;
+
+  /// No description provided for @nutritionNutrientCarbohydrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbohydrate (g)'**
+  String get nutritionNutrientCarbohydrate;
+
+  /// No description provided for @nutritionNutrientFiber.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiber (g)'**
+  String get nutritionNutrientFiber;
+
+  /// No description provided for @nutritionNutrientSugars.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugars (g)'**
+  String get nutritionNutrientSugars;
+
+  /// No description provided for @nutritionNutrientSodium.
+  ///
+  /// In en, this message translates to:
+  /// **'Sodium (mg)'**
+  String get nutritionNutrientSodium;
+
   /// No description provided for @nutritionLogGrams.
   ///
   /// In en, this message translates to:
