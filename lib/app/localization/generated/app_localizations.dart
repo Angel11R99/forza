@@ -1670,6 +1670,12 @@ abstract class AppLocalizations {
   /// **'Not set'**
   String get nutritionProfileGoalUnset;
 
+  /// No description provided for @nutritionTargetNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'FORZA does not calculate daily calorie or nutrient targets yet. Menu quantities are informational estimates, not a prescription.'**
+  String get nutritionTargetNotice;
+
   /// No description provided for @nutritionGoalWellbeing.
   ///
   /// In en, this message translates to:

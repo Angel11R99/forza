@@ -379,6 +379,7 @@
   "nutritionProfileDiet": "Patrón alimentario",
   "nutritionProfileGoal": "Objetivo nutricional",
   "nutritionProfileGoalUnset": "Sin indicar",
+  "nutritionTargetNotice": "FORZA todavía no calcula metas diarias de calorías ni nutrientes. Las cantidades del menú son estimaciones informativas, no una prescripción.",
   "nutritionGoalWellbeing": "Bienestar general",
   "nutritionGoalTraining": "Apoyar mi entrenamiento",
   "nutritionGoalGain": "Aumentar de peso",

@@ -953,6 +953,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nutritionProfileGoalUnset => 'Sin indicar';
 
   @override
+  String get nutritionTargetNotice =>
+      'FORZA todavía no calcula metas diarias de calorías ni nutrientes. Las cantidades del menú son estimaciones informativas, no una prescripción.';
+
+  @override
   String get nutritionGoalWellbeing => 'Bienestar general';
 
   @override
