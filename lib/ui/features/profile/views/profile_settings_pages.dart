@@ -508,7 +508,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     hour: widget.settings.hydrationReminderHour,
     minute: widget.settings.hydrationReminderMinute,
   );
-  late Set<int> _reminderDays = {...widget.settings.reminderDays};
+  late final Set<int> _reminderDays = {...widget.settings.reminderDays};
 
   @override
   Widget build(BuildContext context) {

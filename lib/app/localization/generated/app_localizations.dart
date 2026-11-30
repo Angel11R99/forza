@@ -1934,6 +1934,30 @@ abstract class AppLocalizations {
   /// **'Mark foods you cannot usually access. Future plans will avoid them; availability is not guaranteed by this list.'**
   String get nutritionProfileUnavailableHint;
 
+  /// No description provided for @nutritionIngredientUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t get this'**
+  String get nutritionIngredientUnavailable;
+
+  /// No description provided for @nutritionChooseSubstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a compatible substitute'**
+  String get nutritionChooseSubstitute;
+
+  /// No description provided for @nutritionNoSubstitutes.
+  ///
+  /// In en, this message translates to:
+  /// **'No compatible substitutes are available for this food.'**
+  String get nutritionNoSubstitutes;
+
+  /// No description provided for @nutritionSubstituteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitute applied; future plans will avoid this food.'**
+  String get nutritionSubstituteSaved;
+
   /// No description provided for @nutritionProfileListHint.
   ///
   /// In en, this message translates to:
@@ -4446,6 +4470,72 @@ abstract class AppLocalizations {
   /// **'Exercises · {count}'**
   String progressExerciseHeading(Object count);
 
+  /// No description provided for @nutritionProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition · last 7 days'**
+  String get nutritionProgressTitle;
+
+  /// No description provided for @nutritionProgressRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get nutritionProgressRefresh;
+
+  /// No description provided for @nutritionProgressEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no food logs in this period. This does not mean you did not eat.'**
+  String get nutritionProgressEmpty;
+
+  /// No description provided for @nutritionProgressSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items logged on {days} days'**
+  String nutritionProgressSummary(Object count, Object days);
+
+  /// No description provided for @nutritionProgressNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs'**
+  String get nutritionProgressNoEntries;
+
+  /// No description provided for @nutritionProgressItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items logged'**
+  String nutritionProgressItemCount(Object count);
+
+  /// No description provided for @nutritionProgressEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'≈{energy} estimated kcal'**
+  String nutritionProgressEnergy(Object energy);
+
+  /// No description provided for @nutritionProgressEnergyPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'≥{energy} estimated kcal; some data is missing'**
+  String nutritionProgressEnergyPartial(Object energy);
+
+  /// No description provided for @nutritionProgressEnergyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete estimate'**
+  String get nutritionProgressEnergyUnknown;
+
+  /// No description provided for @nutritionProgressSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and training are shown separately; no causal link is inferred.'**
+  String get nutritionProgressSeparate;
+
+  /// No description provided for @nutritionProgressLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load food history.'**
+  String get nutritionProgressLoadError;
+
   /// No description provided for @progressStrengthEvolution.
   ///
   /// In en, this message translates to:
@@ -5728,6 +5818,24 @@ abstract class AppLocalizations {
   /// **'Showing general options; local availability is not confirmed.'**
   String get nutritionGeneralCatalogNote;
 
+  /// No description provided for @nutritionPlanLimitedVariety.
+  ///
+  /// In en, this message translates to:
+  /// **'There are too few compatible recipes for every meal, so some repeat. We don’t remove your restrictions to fill the menu.'**
+  String get nutritionPlanLimitedVariety;
+
+  /// No description provided for @nutritionPlanBudgetNotApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t apply a budget because the catalog has no verified food costs.'**
+  String get nutritionPlanBudgetNotApplied;
+
+  /// No description provided for @nutritionPlanTrainingContextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Training days are shown for context; meals and portions are not adjusted for exercise.'**
+  String get nutritionPlanTrainingContextOnly;
+
   /// No description provided for @nutritionTabToday.
   ///
   /// In en, this message translates to:
@@ -5865,6 +5973,52 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the meal.'**
   String get nutritionEatingOutSaveError;
+
+  /// No description provided for @nutritionMealPrepIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s list · subtract what you already have and mark what you buy.'**
+  String get nutritionMealPrepIntro;
+
+  /// No description provided for @nutritionMealPrepQuantities.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed {needed} g · At home {available} g · To buy {toBuy} g'**
+  String nutritionMealPrepQuantities(
+    String needed,
+    String available,
+    String toBuy,
+  );
+
+  /// No description provided for @nutritionMealPrepSetAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set amount on hand'**
+  String get nutritionMealPrepSetAvailable;
+
+  /// No description provided for @nutritionMealPrepGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount available in grams'**
+  String get nutritionMealPrepGrams;
+
+  /// No description provided for @nutritionMealPrepInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount from 0 to 1,000,000 g.'**
+  String get nutritionMealPrepInvalidAmount;
+
+  /// No description provided for @nutritionMealPrepSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save shopping list progress.'**
+  String get nutritionMealPrepSaveError;
+
+  /// No description provided for @nutritionMealPrepLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load shopping list progress.'**
+  String get nutritionMealPrepLoadError;
 
   /// No description provided for @nutritionLoadError.
   ///

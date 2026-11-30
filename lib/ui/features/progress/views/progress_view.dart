@@ -10,6 +10,9 @@ import '../../../core/widgets/section_heading.dart';
 import '../../../../domain/models/workout_record.dart';
 import '../../../../domain/models/personal_goal.dart';
 import '../../../../domain/models/body_measurement.dart';
+import '../../../../domain/models/nutrition/nutrition_models.dart';
+import '../../../../data/repositories/nutrition_meal_log_repository.dart';
+import '../../../../data/repositories/profile_settings_repository.dart';
 import '../models/progress_models.dart';
 import '../models/personal_records.dart';
 import 'progress_detail_pages.dart';
@@ -31,6 +34,8 @@ class ProgressView extends StatefulWidget {
     required this.onSaveMeasurement,
     required this.onDeleteMeasurement,
     this.preferences = const AppPreferences(),
+    required this.mealLogRepository,
+    required this.profileSettingsRepository,
   });
 
   final List<WorkoutRecord> records;
@@ -44,6 +49,8 @@ class ProgressView extends StatefulWidget {
   onSaveMeasurement;
   final Future<void> Function(DateTime) onDeleteMeasurement;
   final AppPreferences preferences;
+  final NutritionMealLogRepository mealLogRepository;
+  final ProfileSettingsRepository profileSettingsRepository;
 
   @override
   State<ProgressView> createState() => _ProgressViewState();
@@ -329,6 +336,11 @@ class _ProgressViewState extends State<ProgressView> {
                             ),
                     ),
                   ),
+                ),
+                const SizedBox(height: AppSpacing.x8),
+                _NutritionProgressPanel(
+                  mealLogRepository: widget.mealLogRepository,
+                  profileSettingsRepository: widget.profileSettingsRepository,
                 ),
                 const SizedBox(height: AppSpacing.x8),
                 SectionHeading(title: context.l10n.progressStrengthEvolution),
@@ -712,6 +724,190 @@ class _SessionHistoryCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _NutritionProgressPanel extends StatefulWidget {
+  const _NutritionProgressPanel({
+    required this.mealLogRepository,
+    required this.profileSettingsRepository,
+  });
+
+  final NutritionMealLogRepository mealLogRepository;
+  final ProfileSettingsRepository profileSettingsRepository;
+
+  @override
+  State<_NutritionProgressPanel> createState() =>
+      _NutritionProgressPanelState();
+}
+
+class _NutritionProgressPanelState extends State<_NutritionProgressPanel> {
+  List<MealEntry> _entries = const [];
+  bool _hideCalories = false;
+  bool _loading = true;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _failed = false;
+      });
+    }
+    try {
+      final entries = await widget.mealLogRepository.loadAll();
+      final profile = await widget.profileSettingsRepository
+          .loadNutritionProfile();
+      if (!mounted) return;
+      setState(() {
+        _entries = entries;
+        _hideCalories = profile?.hideCalorieMetrics ?? false;
+        _loading = false;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SectionHeading(
+        title: context.l10n.nutritionProgressTitle,
+        actionLabel: context.l10n.nutritionProgressRefresh,
+        onAction: _loading ? null : _load,
+      ),
+      AppSurfaceCard(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _failed
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.l10n.nutritionProgressLoadError),
+                  TextButton(
+                    onPressed: _load,
+                    child: Text(context.l10n.commonRetry),
+                  ),
+                ],
+              )
+            : _buildSummary(context),
+      ),
+    ],
+  );
+
+  Widget _buildSummary(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final dailyEntries = <DateTime, List<MealEntry>>{};
+    for (var offset = 0; offset < 7; offset++) {
+      dailyEntries[today.subtract(Duration(days: 6 - offset))] = [];
+    }
+    for (final entry in _entries) {
+      if (entry.type == MealEntryType.planned) continue;
+      final local = entry.dateTime.toLocal();
+      final day = DateTime(local.year, local.month, local.day);
+      dailyEntries[day]?.add(entry);
+    }
+    final periodEntries = dailyEntries.values.expand((day) => day).toList();
+    if (periodEntries.isEmpty) {
+      return Text(context.l10n.nutritionProgressEmpty);
+    }
+    final daysWithEntries = dailyEntries.values
+        .where((day) => day.isNotEmpty)
+        .length;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.nutritionProgressSummary(
+            periodEntries.length,
+            daysWithEntries,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.x3),
+        for (final day in dailyEntries.entries)
+          _NutritionProgressDay(
+            date: day.key,
+            locale: locale,
+            entries: day.value,
+            hideCalories: _hideCalories,
+          ),
+        const SizedBox(height: AppSpacing.x2),
+        Text(
+          context.l10n.nutritionProgressSeparate,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+class _NutritionProgressDay extends StatelessWidget {
+  const _NutritionProgressDay({
+    required this.date,
+    required this.locale,
+    required this.entries,
+    required this.hideCalories,
+  });
+
+  final DateTime date;
+  final String locale;
+  final List<MealEntry> entries;
+  final bool hideCalories;
+
+  @override
+  Widget build(BuildContext context) {
+    final dayLabel = DateFormat.E(locale).add_d().format(date);
+    final energyValues = entries
+        .map((entry) => entry.nutrientEstimates['energyKcal'])
+        .toList(growable: false);
+    final energyKnown = energyValues.whereType<double>().fold<double>(
+      0,
+      (sum, value) => sum + value,
+    );
+    final hasUnknownEnergy = energyValues.any((value) => value == null);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.x1),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 74, child: Text(dayLabel)),
+          Expanded(
+            child: Text(
+              entries.isEmpty
+                  ? context.l10n.nutritionProgressNoEntries
+                  : context.l10n.nutritionProgressItemCount(entries.length),
+            ),
+          ),
+          if (!hideCalories && entries.isNotEmpty)
+            Flexible(
+              child: Text(
+                hasUnknownEnergy
+                    ? (energyKnown == 0
+                          ? context.l10n.nutritionProgressEnergyUnknown
+                          : context.l10n.nutritionProgressEnergyPartial(
+                              energyKnown.round(),
+                            ))
+                    : context.l10n.nutritionProgressEnergy(energyKnown.round()),
+                textAlign: TextAlign.end,
+              ),
+            ),
+        ],
       ),
     );
   }

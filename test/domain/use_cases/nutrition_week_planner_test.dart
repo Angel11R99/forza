@@ -297,6 +297,65 @@ void main() {
   });
 
   test(
+    'explains limited variety, unknown budget, and training context',
+    () async {
+      final catalog = await loadCatalog();
+      final sparseCatalog = NutritionCatalog(
+        version: catalog.version,
+        scope: catalog.scope,
+        sources: catalog.sources,
+        foods: catalog.foods,
+        recipes: [catalog.recipes.first],
+      );
+      final result = planner.generate(
+        catalog: sparseCatalog,
+        profile: profile(
+          meals: 3,
+          budget: RelativeFoodCost.low,
+          countryCode: 'DO',
+        ),
+        weekStart: start,
+        createdAt: DateTime.utc(2026, 11, 27),
+        planId: 'limited-week',
+        trainingWeekdays: const {DateTime.monday},
+      );
+
+      expect(result.status, MealPlanGenerationStatus.generated);
+      expect(
+        result.plan!.notices,
+        containsAll({
+          NutritionPlanNotice.limitedDailyVariety,
+          NutritionPlanNotice.budgetPreferenceNotApplied,
+          NutritionPlanNotice.trainingDaysAreContextOnly,
+        }),
+      );
+      expect(
+        result.plan!.days.first.meals.map((meal) => meal.recipeId).toSet(),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
+    'does not warn when the safe recipe set supports the meal count',
+    () async {
+      final result = planner.generate(
+        catalog: await loadCatalog(),
+        profile: profile(meals: 3, budget: RelativeFoodCost.unknown),
+        weekStart: start,
+        createdAt: DateTime.utc(2026, 11, 27),
+        planId: 'varied-week',
+        trainingWeekdays: const {},
+      );
+
+      expect(result.plan!.notices, isEmpty);
+      for (final day in result.plan!.days) {
+        expect(day.meals.map((meal) => meal.recipeId).toSet(), hasLength(3));
+      }
+    },
+  );
+
+  test(
     'regenerates only future days and keeps past plan days intact',
     () async {
       final catalog = await loadCatalog();

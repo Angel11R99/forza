@@ -84,10 +84,7 @@ class DriftHydrationStorage implements HydrationStorage {
         await _database
             .into(_database.appMetadata)
             .insertOnConflictUpdate(
-              const AppMetadataCompanion.insert(
-                key: _migrationKey,
-                value: '1',
-              ),
+              AppMetadataCompanion.insert(key: _migrationKey, value: '1'),
             );
       });
       await _preferences.remove(SharedPreferencesHydrationStorage.key);
@@ -101,10 +98,7 @@ class DriftHydrationStorage implements HydrationStorage {
     await _database
         .into(_database.nutritionHydrationState)
         .insertOnConflictUpdate(
-          NutritionHydrationStateCompanion.insert(
-            id: _rowId,
-            stateJson: value,
-          ),
+          NutritionHydrationStateCompanion.insert(id: _rowId, stateJson: value),
         );
   }
 }

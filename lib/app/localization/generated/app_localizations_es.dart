@@ -1099,6 +1099,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Marca los alimentos a los que normalmente no tienes acceso. Los próximos planes los evitarán; esta lista no garantiza disponibilidad.';
 
   @override
+  String get nutritionIngredientUnavailable => 'No lo consigo';
+
+  @override
+  String get nutritionChooseSubstitute => 'Elige un sustituto compatible';
+
+  @override
+  String get nutritionNoSubstitutes =>
+      'No hay sustitutos compatibles para este alimento.';
+
+  @override
+  String get nutritionSubstituteSaved =>
+      'Sustituto aplicado; evitaremos este alimento en próximos planes.';
+
+  @override
   String get nutritionProfileListHint =>
       'Opcional · separa cada elemento con comas; revisa siempre las etiquetas';
 
@@ -2586,6 +2600,50 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get nutritionProgressTitle => 'Nutrición · últimos 7 días';
+
+  @override
+  String get nutritionProgressRefresh => 'Actualizar';
+
+  @override
+  String get nutritionProgressEmpty =>
+      'No hay registros de alimentos en este periodo. Eso no significa que no hayas comido.';
+
+  @override
+  String nutritionProgressSummary(Object count, Object days) {
+    return '$count elementos registrados en $days días con registros';
+  }
+
+  @override
+  String get nutritionProgressNoEntries => 'Sin registros';
+
+  @override
+  String nutritionProgressItemCount(Object count) {
+    return '$count elementos registrados';
+  }
+
+  @override
+  String nutritionProgressEnergy(Object energy) {
+    return '≈$energy kcal estimadas';
+  }
+
+  @override
+  String nutritionProgressEnergyPartial(Object energy) {
+    return '≥$energy kcal estimadas; faltan datos';
+  }
+
+  @override
+  String get nutritionProgressEnergyUnknown => 'Estimación incompleta';
+
+  @override
+  String get nutritionProgressSeparate =>
+      'Alimentación y entrenamiento se muestran por separado; no se infiere una relación causal.';
+
+  @override
+  String get nutritionProgressLoadError =>
+      'No se pudo cargar el historial de alimentación.';
+
+  @override
   String get progressStrengthEvolution => 'Evolución de fuerza';
 
   @override
@@ -3307,6 +3365,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se muestran opciones generales; la disponibilidad en tu zona no está confirmada.';
 
   @override
+  String get nutritionPlanLimitedVariety =>
+      'Hay pocas recetas compatibles para todas las comidas; algunas se repiten. No quitamos tus restricciones para completar el menú.';
+
+  @override
+  String get nutritionPlanBudgetNotApplied =>
+      'No pudimos aplicar el presupuesto porque el catálogo no tiene costes verificados.';
+
+  @override
+  String get nutritionPlanTrainingContextOnly =>
+      'Los días de entrenamiento se muestran como contexto; las comidas y cantidades no se ajustan al ejercicio.';
+
+  @override
   String get nutritionTabToday => 'Hoy';
 
   @override
@@ -3382,6 +3452,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nutritionEatingOutSaveError => 'No se pudo guardar la comida.';
+
+  @override
+  String get nutritionMealPrepIntro =>
+      'Lista de esta semana · puedes descontar lo que ya tienes y marcar lo comprado.';
+
+  @override
+  String nutritionMealPrepQuantities(
+    String needed,
+    String available,
+    String toBuy,
+  ) {
+    return 'Necesitas $needed g · En casa $available g · Comprar $toBuy g';
+  }
+
+  @override
+  String get nutritionMealPrepSetAvailable => 'Indicar cantidad que tienes';
+
+  @override
+  String get nutritionMealPrepGrams => 'Cantidad disponible en gramos';
+
+  @override
+  String get nutritionMealPrepInvalidAmount =>
+      'Escribe una cantidad entre 0 y 1 000 000 g.';
+
+  @override
+  String get nutritionMealPrepSaveError =>
+      'No se pudo guardar el avance de la lista.';
+
+  @override
+  String get nutritionMealPrepLoadError =>
+      'No se pudo cargar el avance de la lista.';
 
   @override
   String get nutritionLoadError =>

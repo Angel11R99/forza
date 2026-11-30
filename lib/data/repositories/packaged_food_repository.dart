@@ -162,8 +162,9 @@ class PackagedFoodRepository {
 
     final name =
         text(product['product_name_es']) ?? text(product['product_name']);
-    if (name == null)
+    if (name == null) {
       throw const FormatException('El producto no tiene nombre.');
+    }
     final rawNutrients = product['nutriments'];
     final nutriments = rawNutrients is Map
         ? Map<String, Object?>.from(rawNutrients)
