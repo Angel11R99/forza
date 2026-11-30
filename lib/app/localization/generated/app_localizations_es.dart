@@ -1874,6 +1874,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sessionExitTitle => 'Salir del entrenamiento';
 
   @override
+  String get sessionExitPreparationTitle => '¿Salir de la preparación?';
+
+  @override
+  String get sessionExitPreparationMessage =>
+      'El entrenamiento todavía no ha comenzado.';
+
+  @override
+  String get sessionExitPreparationConfirm => 'Salir';
+
+  @override
   String get sessionCompletedTitle => 'Entrenamiento completado';
 
   @override

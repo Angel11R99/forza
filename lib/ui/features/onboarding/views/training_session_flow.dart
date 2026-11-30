@@ -455,7 +455,9 @@ class _TrainingSessionFlowState extends State<TrainingSessionFlow> {
                       _screen != _SessionScreen.reviewDraft)
                     IconButton(
                       tooltip: context.l10n.sessionExitTitle,
-                      onPressed: _requestExit,
+                      onPressed: _screen == _SessionScreen.preparation
+                          ? _confirmPreparationExit
+                          : _requestExit,
                       icon: const Icon(Icons.close_rounded),
                     ),
                   if (_screen == _SessionScreen.exerciseList ||
@@ -1969,6 +1971,27 @@ class _TrainingSessionFlowState extends State<TrainingSessionFlow> {
       _saveDraft();
     }
     setState(() => _screen = _SessionScreen.confirmAbandon);
+  }
+
+  Future<void> _confirmPreparationExit() async {
+    final shouldExit = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.l10n.sessionExitPreparationTitle),
+        content: Text(context.l10n.sessionExitPreparationMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(context.l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(context.l10n.sessionExitPreparationConfirm),
+          ),
+        ],
+      ),
+    );
+    if (shouldExit == true && mounted) Navigator.of(context).pop();
   }
 
   void _restoreFromExitConfirmation() {

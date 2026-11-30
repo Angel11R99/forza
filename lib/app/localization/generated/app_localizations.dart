@@ -3218,6 +3218,24 @@ abstract class AppLocalizations {
   /// **'Leave workout'**
   String get sessionExitTitle;
 
+  /// No description provided for @sessionExitPreparationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave preparation?'**
+  String get sessionExitPreparationTitle;
+
+  /// No description provided for @sessionExitPreparationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workout has not started yet.'**
+  String get sessionExitPreparationMessage;
+
+  /// No description provided for @sessionExitPreparationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get sessionExitPreparationConfirm;
+
   /// No description provided for @sessionCompletedTitle.
   ///
   /// In en, this message translates to:
