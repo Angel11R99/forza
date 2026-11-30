@@ -440,7 +440,7 @@ class _CloudSyncSettingsPageState extends State<CloudSyncSettingsPage> {
       final removed = await widget.service.deleteRemoteNutritionData();
       if (mounted) {
         setState(() => _nutritionSyncEnabled = false);
-        _showFailure(
+        _showSuccess(
           removed
               ? l10n.cloudSyncNutritionDeleted
               : l10n.cloudSyncNutritionNoRemoteData,

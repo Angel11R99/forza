@@ -273,7 +273,10 @@ void main() {
       final legacyJson = Map<String, Object?>.from(jsonDecode(exported) as Map)
         ..remove('nutritionProfile')
         ..remove('nutritionMealEntries')
-        ..remove('hydration');
+        ..remove('hydration')
+        ..remove('privateNutritionRecipes')
+        ..remove('favoriteCatalogRecipeIds')
+        ..remove('nutritionReview');
       await repository.restore(repository.validate(jsonEncode(legacyJson)));
       expect((await profileSettings.loadNutritionProfile())?.id, 'local');
       expect(

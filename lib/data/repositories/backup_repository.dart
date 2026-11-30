@@ -97,7 +97,11 @@ class BackupRepository {
            NutritionMealLogRepository(
              storage: DriftNutritionMealLogStorage(database: database),
            ),
-       hydrationRepository = hydrationRepository ?? HydrationRepository(),
+       hydrationRepository =
+           hydrationRepository ??
+           HydrationRepository(
+             storage: DriftHydrationStorage(database: database),
+           ),
        privateNutritionRecipeRepository =
            privateNutritionRecipeRepository ??
            PrivateNutritionRecipeRepository(),

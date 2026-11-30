@@ -67,6 +67,7 @@ class AppShellViewModel extends ChangeNotifier {
   }
 
   final AppDatabase _database;
+  AppDatabase get database => _database;
   final TrainingSettingsRepository _settingsRepository;
   final WorkoutLogRepository _workoutLogRepository;
   final TrainingScheduleRepository _trainingScheduleRepository;

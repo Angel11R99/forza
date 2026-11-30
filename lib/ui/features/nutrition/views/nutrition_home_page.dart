@@ -177,8 +177,10 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
   Future<void> _editProfile() async {
     final profile = await Navigator.of(context).push<NutritionProfile>(
       MaterialPageRoute<NutritionProfile>(
-        builder: (_) =>
-            NutritionProfilePage(repository: widget.profileRepository),
+        builder: (_) => NutritionProfilePage(
+          repository: widget.profileRepository,
+          initialCatalog: _catalog,
+        ),
       ),
     );
     if (profile != null) await _load();
@@ -773,44 +775,47 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.x4,
-              AppSpacing.x2,
-              AppSpacing.x4,
-              AppSpacing.x2,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.nutritionWeekSummary,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.x1),
-                Text(
-                  l10n.nutritionEstimatesNote,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                if (_catalog?.scope.regionalAccess.isNotEmpty == true) ...[
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 160),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.x4,
+                AppSpacing.x2,
+                AppSpacing.x4,
+                AppSpacing.x2,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.nutritionWeekSummary,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: AppSpacing.x1),
                   Text(
-                    l10n.nutritionGeneralCatalogNote,
+                    l10n.nutritionEstimatesNote,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  if (_catalog?.scope.regionalAccess.isNotEmpty == true) ...[
+                    const SizedBox(height: AppSpacing.x1),
+                    Text(
+                      l10n.nutritionGeneralCatalogNote,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                  for (final notice in plan.notices) ...[
+                    const SizedBox(height: AppSpacing.x1),
+                    Text(switch (notice) {
+                      NutritionPlanNotice.limitedDailyVariety =>
+                        l10n.nutritionPlanLimitedVariety,
+                      NutritionPlanNotice.budgetPreferenceNotApplied =>
+                        l10n.nutritionPlanBudgetNotApplied,
+                      NutritionPlanNotice.trainingDaysAreContextOnly =>
+                        l10n.nutritionPlanTrainingContextOnly,
+                    }, style: Theme.of(context).textTheme.bodySmall),
+                  ],
                 ],
-                for (final notice in plan.notices) ...[
-                  const SizedBox(height: AppSpacing.x1),
-                  Text(switch (notice) {
-                    NutritionPlanNotice.limitedDailyVariety =>
-                      l10n.nutritionPlanLimitedVariety,
-                    NutritionPlanNotice.budgetPreferenceNotApplied =>
-                      l10n.nutritionPlanBudgetNotApplied,
-                    NutritionPlanNotice.trainingDaysAreContextOnly =>
-                      l10n.nutritionPlanTrainingContextOnly,
-                  }, style: Theme.of(context).textTheme.bodySmall),
-                ],
-              ],
+              ),
             ),
           ),
           TabBar(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forza/app/localization/generated/app_localizations.dart';
 import 'package:forza/app/theme/app_theme.dart';
 import 'package:forza/domain/models/body_measurement.dart';
+import 'package:forza/ui/core/feedback/app_feedback.dart';
 import 'package:forza/ui/features/progress/views/progress_detail_pages.dart';
 
 void main() {
@@ -15,6 +16,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         locale: const Locale('es'),
         theme: AppTheme.light,
         supportedLocales: AppLocalizations.supportedLocales,

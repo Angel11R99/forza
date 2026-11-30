@@ -14,6 +14,7 @@ import 'package:forza/data/repositories/private_nutrition_recipe_repository.dart
 import 'package:forza/domain/models/nutrition/nutrition_models.dart';
 import 'package:forza/domain/models/nutrition/private_nutrition_recipe.dart';
 import 'package:forza/domain/models/nutrition/hydration_models.dart';
+import 'package:forza/ui/core/feedback/app_feedback.dart';
 import 'package:forza/ui/features/nutrition/views/nutrition_home_page.dart';
 import 'package:forza/ui/features/profile/models/profile_settings.dart';
 
@@ -39,6 +40,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         locale: const Locale('en'),
         theme: AppTheme.light,
         localizationsDelegates: [
@@ -97,6 +99,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         locale: const Locale('en'),
         theme: AppTheme.light,
         localizationsDelegates: [
@@ -117,20 +120,20 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _pumpUntilLoaded(tester);
     await tester.tap(find.text('Recipes'));
-    await tester.pumpAndSettle();
+    await _pumpUntilLoaded(tester);
     await tester.enterText(
       find.byKey(const Key('nutrition-recipe-search')),
       'bowl',
     );
-    await tester.pumpAndSettle();
+    await _pumpUntilLoaded(tester);
     expect(find.text('Banana bowl'), findsOneWidget);
     await tester.enterText(
       find.byKey(const Key('nutrition-recipe-search')),
       'not found',
     );
-    await tester.pumpAndSettle();
+    await _pumpUntilLoaded(tester);
     expect(find.text('Banana bowl'), findsNothing);
     expect(find.text('No recipes match your search.'), findsOneWidget);
     await tester.enterText(
@@ -229,6 +232,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          scaffoldMessengerKey: AppFeedback.messengerKey,
           locale: const Locale('en'),
           theme: AppTheme.light,
           localizationsDelegates: [
@@ -285,6 +289,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         locale: const Locale('en'),
         theme: AppTheme.light,
         localizationsDelegates: [
@@ -325,7 +330,8 @@ void main() {
       scrollable: reviewScroll,
     );
     await tester.tap(find.text('Preview preference changes'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await _pumpUntilLoaded(tester);
 
     await tester.enterText(find.byType(TextFormField).first, '35');
     final profileScroll = find
@@ -402,6 +408,7 @@ void main() {
           );
           await tester.pumpWidget(
             MaterialApp(
+              scaffoldMessengerKey: AppFeedback.messengerKey,
               locale: locale,
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
@@ -481,6 +488,7 @@ void main() {
     final hydration = HydrationRepository(storage: _HydrationMemoryStorage());
     await tester.pumpWidget(
       MaterialApp(
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         locale: const Locale('en'),
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
@@ -514,7 +522,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Set preferences'), findsOneWidget);
     await tester.tap(find.text('Set preferences'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await _pumpUntilLoaded(tester);
     expect(find.text('Age (years)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -531,6 +540,7 @@ void main() {
     final hydration = HydrationRepository(storage: _HydrationMemoryStorage());
     await tester.pumpWidget(
       MaterialApp(
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         locale: const Locale('en'),
         theme: AppTheme.light,
         localizationsDelegates: [
@@ -599,6 +609,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         locale: const Locale('en'),
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
@@ -645,6 +656,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        scaffoldMessengerKey: AppFeedback.messengerKey,
         locale: const Locale('en'),
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
@@ -706,6 +718,18 @@ class _MemoryStorage implements ProfilePreferencesStorage {
 
   @override
   Future<void> write(String key, String value) async => values[key] = value;
+}
+
+Future<void> _pumpUntilLoaded(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 400));
+  for (var attempt = 0; attempt < 50; attempt++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (find.byType(CircularProgressIndicator).evaluate().isEmpty) return;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+  }
+  fail('Nutrition page did not finish loading.');
 }
 
 class _MealLogMemoryStorage implements NutritionMealLogStorage {

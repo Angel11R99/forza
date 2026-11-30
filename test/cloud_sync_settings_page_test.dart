@@ -8,6 +8,7 @@ import 'package:forza/app/theme/app_theme.dart';
 import 'package:forza/data/repositories/profile_settings_repository.dart';
 import 'package:forza/data/services/firestore_backup_sync_service.dart';
 import 'package:forza/domain/models/account_identity.dart';
+import 'package:forza/ui/core/feedback/app_feedback.dart';
 import 'package:forza/ui/features/profile/views/cloud_sync_settings_page.dart';
 
 void main() {
@@ -27,6 +28,7 @@ void main() {
           await repository.setCloudSyncEnabled('uid-test', true);
           await tester.pumpWidget(
             MaterialApp(
+              scaffoldMessengerKey: AppFeedback.messengerKey,
               locale: locale,
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
@@ -150,6 +152,7 @@ Widget _app(
   ProfileSettingsRepository repository,
   CloudSyncSettingsController controller,
 ) => MaterialApp(
+  scaffoldMessengerKey: AppFeedback.messengerKey,
   locale: const Locale('en'),
   theme: AppTheme.light,
   localizationsDelegates: [

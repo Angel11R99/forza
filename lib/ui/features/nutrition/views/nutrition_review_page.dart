@@ -83,6 +83,7 @@ class _NutritionReviewPageState extends State<NutritionReviewPage> {
         builder: (_) => NutritionProfilePage(
           repository: widget.repository,
           commitOnSave: false,
+          initialCatalog: widget.catalog,
         ),
       ),
     );
@@ -310,10 +311,13 @@ class _NutritionReviewPageState extends State<NutritionReviewPage> {
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                         const SizedBox(height: AppSpacing.x1),
-                        for (final preference
-                            in _changedPreferenceSummaries(context))
+                        for (final preference in _changedPreferenceSummaries(
+                          context,
+                        ))
                           Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.x1),
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.x1,
+                            ),
                             child: Text('• $preference'),
                           ),
                       ],

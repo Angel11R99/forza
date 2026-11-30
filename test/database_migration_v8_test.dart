@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forza/data/database/app_database.dart';
 
 void main() {
-  test('migration v13 retains workout data and creates nutrition and health tables', () async {
+  test('migration v14 retains workout data and creates nutrition and health tables', () async {
     final database = AppDatabase(
       NativeDatabase.memory(
         setup: (database) {
@@ -66,7 +66,7 @@ void main() {
     final version = await database
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.read<int>('user_version'), 13);
+    expect(version.read<int>('user_version'), 14);
     final planColumns = await database
         .customSelect('PRAGMA table_info(training_plans)')
         .get();

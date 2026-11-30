@@ -16,11 +16,13 @@ class NutritionProfilePage extends StatefulWidget {
     required this.repository,
     this.commitOnSave = true,
     this.catalogRepository,
+    this.initialCatalog,
   });
 
   final ProfileSettingsRepository repository;
   final bool commitOnSave;
   final NutritionCatalogRepository? catalogRepository;
+  final NutritionCatalog? initialCatalog;
 
   @override
   State<NutritionProfilePage> createState() => _NutritionProfilePageState();
@@ -68,11 +70,13 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
   Future<void> _load() async {
     try {
       final profile = await widget.repository.loadNutritionProfile();
-      NutritionCatalog? catalog;
-      try {
-        catalog = await _catalogRepository.load();
-      } on Object {
-        // Availability is optional; keep the rest of the profile editable.
+      NutritionCatalog? catalog = widget.initialCatalog;
+      if (catalog == null) {
+        try {
+          catalog = await _catalogRepository.load();
+        } on Object {
+          // Availability is optional; keep the rest of the profile editable.
+        }
       }
       if (!mounted) return;
       setState(() {

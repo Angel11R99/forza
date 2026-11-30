@@ -684,7 +684,11 @@ class _AppScaffoldState extends State<AppScaffold>
                       onSaveMeasurement: _viewModel.saveBodyMeasurement,
                       onDeleteMeasurement: _viewModel.deleteBodyMeasurement,
                       preferences: _preferences,
-                      mealLogRepository: NutritionMealLogRepository(),
+                      mealLogRepository: NutritionMealLogRepository(
+                        storage: DriftNutritionMealLogStorage(
+                          database: _viewModel.database,
+                        ),
+                      ),
                       profileSettingsRepository: _profileSettingsRepository,
                     ),
                     ProfileView(

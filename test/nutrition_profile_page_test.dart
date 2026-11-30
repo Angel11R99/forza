@@ -42,7 +42,8 @@ void main() {
         ),
       );
       await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await _pumpUntilLoaded(tester);
 
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
@@ -108,4 +109,16 @@ class _MemoryStorage implements ProfilePreferencesStorage {
 
   @override
   Future<void> write(String key, String value) async => values[key] = value;
+}
+
+Future<void> _pumpUntilLoaded(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 400));
+  for (var attempt = 0; attempt < 50; attempt++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (find.byType(CircularProgressIndicator).evaluate().isEmpty) return;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+  }
+  fail('Nutrition profile did not finish loading.');
 }
