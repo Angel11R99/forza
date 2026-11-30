@@ -7,6 +7,7 @@ import '../../../../data/repositories/profile_settings_repository.dart';
 import '../../../../domain/models/nutrition/nutrition_catalog.dart';
 import '../../../../domain/models/nutrition/nutrition_models.dart';
 import '../../../../domain/use_cases/nutrition_week_planner.dart';
+import '../../../core/feedback/app_feedback.dart';
 import '../../../core/widgets/app_surface_card.dart';
 import '../../profile/models/profile_settings.dart';
 import '../../profile/views/nutrition_profile_page.dart';
@@ -69,9 +70,7 @@ class _NutritionReviewPageState extends State<NutritionReviewPage> {
       if (mounted) setState(() => _intervalDays = days);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionReviewSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionReviewSaveError);
       }
     }
   }
@@ -107,9 +106,7 @@ class _NutritionReviewPageState extends State<NutritionReviewPage> {
       _preview = generated.plan;
     });
     if (generated.plan == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.nutritionReviewUnsafePreview)),
-      );
+      AppFeedback.warning(context.l10n.nutritionReviewUnsafePreview);
     }
   }
 
@@ -132,9 +129,7 @@ class _NutritionReviewPageState extends State<NutritionReviewPage> {
     } on Object {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionReviewSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionReviewSaveError);
       }
     }
   }

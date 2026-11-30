@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/feedback/app_feedback.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../data/repositories/backup_repository.dart';
@@ -46,7 +47,9 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
     final saved = widget.saveBackupContents != null
         ? await widget.saveBackupContents!(contents)
         : await _pickBackupDestination(contents);
-    if (saved && mounted) _message(context.l10n.backupSaved);
+    if (saved && mounted) {
+      _message(context.l10n.backupSaved, severity: AppFeedbackSeverity.success);
+    }
     return saved;
   }
 
@@ -102,7 +105,12 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
       if (confirmed != true || !mounted) return;
       await widget.restoreBackup(backup);
       widget.onAppearanceModeChanged(backup.appearanceMode);
-      if (mounted) _message(context.l10n.backupRestored);
+      if (mounted) {
+        _message(
+          context.l10n.backupRestored,
+          severity: AppFeedbackSeverity.success,
+        );
+      }
     });
   }
 
@@ -120,6 +128,7 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
           error is FormatException
               ? context.l10n.backupInvalid
               : failureMessage ?? context.l10n.backupGenericError,
+          severity: AppFeedbackSeverity.error,
         );
       }
     } finally {
@@ -175,15 +184,18 @@ class _BackupRestorePageState extends State<BackupRestorePage> {
       }
       await widget.resetUserData();
       if (!mounted) return;
-      _message(context.l10n.profileResetCompleted);
+      _message(
+        context.l10n.profileResetCompleted,
+        severity: AppFeedbackSeverity.success,
+      );
       Navigator.of(context).pop();
     }, failureMessage: context.l10n.profileResetFailed);
   }
 
-  void _message(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
+  void _message(
+    String message, {
+    AppFeedbackSeverity severity = AppFeedbackSeverity.info,
+  }) => AppFeedback.show(message, severity: severity);
 
   @override
   Widget build(BuildContext context) {

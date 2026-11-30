@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/feedback/app_feedback.dart';
+
 import '../../../../app/localization/localization_extensions.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../data/repositories/nutrition_catalog_repository.dart';
@@ -160,9 +162,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       if (mounted) setState(() => _catalogFavoriteRecipeIds = favorites);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionPrivateRecipeSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionPrivateRecipeSaveError);
       }
     }
   }
@@ -203,9 +203,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       if (mounted) setState(() => _reviewDue = false);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionReviewSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionReviewSaveError);
       }
     }
   }
@@ -247,9 +245,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       });
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionLogSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionLogSaveError);
       }
     }
   }
@@ -290,9 +286,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       if (mounted) setState(() => _entries = [entry, ..._entries]);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionLogSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionLogSaveError);
       }
     }
   }
@@ -307,25 +301,19 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionLogSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionLogSaveError);
       }
     }
   }
 
   void _showMealLogUndo(MealEntry entry) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.nutritionLoggedManually),
-          action: SnackBarAction(
-            label: context.l10n.commonUndo,
-            onPressed: () => _deleteEntry(entry),
-          ),
-        ),
-      );
+    AppFeedback.show(
+      context.l10n.nutritionLoggedManually,
+      action: AppFeedbackAction(
+        label: context.l10n.commonUndo,
+        onPressed: () => _deleteEntry(entry),
+      ),
+    );
   }
 
   Future<void> _adjustEntry(MealEntry entry) async {
@@ -364,9 +352,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionLogSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionLogSaveError);
       }
     }
   }
@@ -438,9 +424,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
         }
       } on Object {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.nutritionLogSaveError)),
-          );
+          AppFeedback.error(context.l10n.nutritionLogSaveError);
         }
       }
     } finally {
@@ -544,9 +528,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionLogSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionLogSaveError);
       }
     }
   }
@@ -1064,37 +1046,28 @@ class _HydrationPanelState extends State<_HydrationPanel> {
         _entries = [entry, ..._entries];
         _busy = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.hydrationAdded(
-              _formatWater(
-                amount,
-                Localizations.localeOf(context).languageCode,
-              ),
-            ),
-          ),
-          action: SnackBarAction(
-            label: context.l10n.commonUndo,
-            onPressed: () async {
-              await widget.repository.delete(entry.id);
-              if (mounted) {
-                setState(
-                  () => _entries = _entries
-                      .where((item) => item.id != entry.id)
-                      .toList(),
-                );
-              }
-            },
-          ),
+      AppFeedback.show(
+        context.l10n.hydrationAdded(
+          _formatWater(amount, Localizations.localeOf(context).languageCode),
+        ),
+        action: AppFeedbackAction(
+          label: context.l10n.commonUndo,
+          onPressed: () async {
+            await widget.repository.delete(entry.id);
+            if (mounted) {
+              setState(
+                () => _entries = _entries
+                    .where((item) => item.id != entry.id)
+                    .toList(),
+              );
+            }
+          },
         ),
       );
     } on Object {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.hydrationSaveError)),
-        );
+        AppFeedback.error(context.l10n.hydrationSaveError);
       }
     }
   }
@@ -1129,9 +1102,7 @@ class _HydrationPanelState extends State<_HydrationPanel> {
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.hydrationSaveError)),
-        );
+        AppFeedback.error(context.l10n.hydrationSaveError);
       }
     }
   }
@@ -1143,29 +1114,26 @@ class _HydrationPanelState extends State<_HydrationPanel> {
       setState(
         () => _entries = _entries.where((item) => item.id != entry.id).toList(),
       );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.hydrationDeleted),
-          action: SnackBarAction(
-            label: context.l10n.commonUndo,
-            onPressed: () async {
-              await widget.repository.save(entry);
-              if (mounted) {
-                setState(
-                  () =>
-                      _entries = [entry, ..._entries]
-                        ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt)),
-                );
-              }
-            },
-          ),
+      AppFeedback.show(
+        context.l10n.hydrationDeleted,
+        severity: AppFeedbackSeverity.success,
+        action: AppFeedbackAction(
+          label: context.l10n.commonUndo,
+          onPressed: () async {
+            await widget.repository.save(entry);
+            if (mounted) {
+              setState(
+                () =>
+                    _entries = [entry, ..._entries]
+                      ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt)),
+              );
+            }
+          },
         ),
       );
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.hydrationSaveError)),
-        );
+        AppFeedback.error(context.l10n.hydrationSaveError);
       }
     }
   }
@@ -1181,9 +1149,7 @@ class _HydrationPanelState extends State<_HydrationPanel> {
       if (mounted) setState(() => _preferences = value);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.hydrationSaveError)),
-        );
+        AppFeedback.error(context.l10n.hydrationSaveError);
       }
     }
   }
@@ -1748,9 +1714,7 @@ class _RecipesTabState extends State<_RecipesTab> {
   }
 
   void _showSaveError() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.nutritionPrivateRecipeSaveError)),
-    );
+    AppFeedback.error(context.l10n.nutritionPrivateRecipeSaveError);
   }
 
   Future<void> _create() async {

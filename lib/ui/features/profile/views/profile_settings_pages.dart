@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/feedback/app_feedback.dart';
+
 import '../../../../app/localization/device_time_format.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -65,9 +67,7 @@ class AppLanguagePage extends StatelessWidget {
       await localeController.setLanguageCode(languageCode);
     } on Object {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.profileSettingsSaveFailed)),
-      );
+      AppFeedback.error(context.l10n.profileSettingsSaveFailed);
     }
   }
 }
@@ -234,9 +234,7 @@ class _AppAppearancePageState extends State<AppAppearancePage> {
       if (mounted) setState(() => _themeMode = mode);
     } on Object {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.profileSettingsSaveFailed)),
-      );
+      AppFeedback.error(context.l10n.profileSettingsSaveFailed);
     }
   }
 
@@ -247,9 +245,7 @@ class _AppAppearancePageState extends State<AppAppearancePage> {
       if (mounted) setState(() => _showNavigationLabels = value);
     } on Object {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.profileSettingsSaveFailed)),
-      );
+      AppFeedback.error(context.l10n.profileSettingsSaveFailed);
     } finally {
       if (mounted) setState(() => _savingNavigationLabels = false);
     }
