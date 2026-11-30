@@ -165,17 +165,12 @@ void main() {
           find.byWidgetPredicate(
             (widget) =>
                 widget is IconButton &&
-                widget.tooltip == 'Salir del entrenamiento',
+                widget.tooltip == 'Pausar entrenamiento',
           ),
         )
         .onPressed!();
     await tester.pump();
-    expect(find.text('¿Quieres abandonar?'), findsOneWidget);
-
-    await tester.tap(find.text('Seguir entrenando'));
-    await tester.pump();
-    expect(find.text('¿Quieres abandonar?'), findsNothing);
-    expect(find.byTooltip('Salir del entrenamiento'), findsOneWidget);
+    expect(find.text('Entrenamiento pausado'), findsWidgets);
 
     tester
         .widget<IconButton>(
@@ -187,7 +182,29 @@ void main() {
         )
         .onPressed!();
     await tester.pump();
-    await tester.tap(find.text('Sí, abandonar'));
+    expect(find.text('Salir del entrenamiento'), findsOneWidget);
+    expect(
+      find.text(
+        'Se cerrará esta sesión. El progreso no se guardará en el historial.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Entrenamiento pausado'), findsWidgets);
+
+    tester
+        .widget<IconButton>(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is IconButton &&
+                widget.tooltip == 'Salir del entrenamiento',
+          ),
+        )
+        .onPressed!();
+    await tester.pump();
+    await tester.tap(find.text('Salir'));
     await tester.pumpAndSettle();
     expect(find.text('Abrir sesión'), findsOneWidget);
     expect(await repository.loadActiveWorkout(), isNull);

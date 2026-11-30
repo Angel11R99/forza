@@ -1869,7 +1869,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your workout has not started yet.';
 
   @override
-  String get sessionExitPreparationConfirm => 'Leave';
+  String get sessionExitConfirm => 'Leave';
 
   @override
   String get sessionCompletedTitle => 'Workout complete';

@@ -722,7 +722,7 @@
   "sessionExitTitle": "Leave workout",
   "sessionExitPreparationTitle": "Leave preparation?",
   "sessionExitPreparationMessage": "Your workout has not started yet.",
-  "sessionExitPreparationConfirm": "Leave",
+  "sessionExitConfirm": "Leave",
   "sessionCompletedTitle": "Workout complete",
   "sessionGoodWork": "Well done",
   "sessionSummary": "Workout summary",

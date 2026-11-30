@@ -3230,11 +3230,11 @@ abstract class AppLocalizations {
   /// **'Your workout has not started yet.'**
   String get sessionExitPreparationMessage;
 
-  /// No description provided for @sessionExitPreparationConfirm.
+  /// No description provided for @sessionExitConfirm.
   ///
   /// In en, this message translates to:
   /// **'Leave'**
-  String get sessionExitPreparationConfirm;
+  String get sessionExitConfirm;
 
   /// No description provided for @sessionCompletedTitle.
   ///

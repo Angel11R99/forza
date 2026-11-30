@@ -722,7 +722,7 @@
   "sessionExitTitle": "Salir del entrenamiento",
   "sessionExitPreparationTitle": "¿Salir de la preparación?",
   "sessionExitPreparationMessage": "El entrenamiento todavía no ha comenzado.",
-  "sessionExitPreparationConfirm": "Salir",
+  "sessionExitConfirm": "Salir",
   "sessionCompletedTitle": "Entrenamiento completado",
   "sessionGoodWork": "Buen trabajo",
   "sessionSummary": "Resumen de sesión",

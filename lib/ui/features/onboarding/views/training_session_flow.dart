@@ -455,9 +455,7 @@ class _TrainingSessionFlowState extends State<TrainingSessionFlow> {
                       _screen != _SessionScreen.reviewDraft)
                     IconButton(
                       tooltip: context.l10n.sessionExitTitle,
-                      onPressed: _screen == _SessionScreen.preparation
-                          ? _confirmPreparationExit
-                          : _requestExit,
+                      onPressed: _confirmExit,
                       icon: const Icon(Icons.close_rounded),
                     ),
                   if (_screen == _SessionScreen.exerciseList ||
@@ -1958,7 +1956,7 @@ class _TrainingSessionFlowState extends State<TrainingSessionFlow> {
     _saveDraft();
   }
 
-  void _requestExit() {
+  Future<void> _confirmExit() async {
     _exitReturnScreen = _screen;
     if (_screen == _SessionScreen.exerciseList ||
         _screen == _SessionScreen.rest) {
@@ -1970,15 +1968,19 @@ class _TrainingSessionFlowState extends State<TrainingSessionFlow> {
       _sessionTimer?.cancel();
       _saveDraft();
     }
-    setState(() => _screen = _SessionScreen.confirmAbandon);
-  }
-
-  Future<void> _confirmPreparationExit() async {
     final shouldExit = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.sessionExitPreparationTitle),
-        content: Text(context.l10n.sessionExitPreparationMessage),
+        title: Text(
+          _exitReturnScreen == _SessionScreen.preparation
+              ? context.l10n.sessionExitPreparationTitle
+              : context.l10n.sessionExitTitle,
+        ),
+        content: Text(
+          _exitReturnScreen == _SessionScreen.preparation
+              ? context.l10n.sessionExitPreparationMessage
+              : context.l10n.sessionAbandonDescription,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -1986,12 +1988,17 @@ class _TrainingSessionFlowState extends State<TrainingSessionFlow> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(context.l10n.sessionExitPreparationConfirm),
+            child: Text(context.l10n.sessionExitConfirm),
           ),
         ],
       ),
     );
-    if (shouldExit == true && mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    if (shouldExit == true) {
+      await _abandonSession();
+    } else {
+      _restoreFromExitConfirmation();
+    }
   }
 
   void _restoreFromExitConfirmation() {
@@ -2081,6 +2088,7 @@ class _TrainingSessionFlowState extends State<TrainingSessionFlow> {
 
   Future<void> _finishEarly() async {
     if (_completedSets.isEmpty) {
+      _exitReturnScreen = _screen;
       setState(() => _screen = _SessionScreen.confirmAbandon);
       return;
     }
