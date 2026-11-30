@@ -1718,7 +1718,8 @@ class _WeekTab extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.x3),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          // Give every meal card the same available width regardless of its text.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               '$date · ${day.isTrainingDay ? context.l10n.nutritionTrainingDay : context.l10n.nutritionRestDay}',
