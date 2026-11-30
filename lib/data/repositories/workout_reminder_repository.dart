@@ -33,8 +33,7 @@ class WorkoutReminderRepository {
            FlutterLocalNotificationService(
              onNotificationTap: onNotificationTap,
            ),
-       _timeZoneProvider = timeZoneProvider ?? PlatformDeviceTimeZoneProvider(),
-       _onNotificationTap = onNotificationTap;
+       _timeZoneProvider = timeZoneProvider ?? PlatformDeviceTimeZoneProvider();
 
   static const _payloadPrefix = 'forza:workout:';
   static const _nutritionPayloadPrefix = 'forza:nutrition:';
@@ -42,7 +41,6 @@ class WorkoutReminderRepository {
 
   final LocalNotificationService _notifications;
   final DeviceTimeZoneProvider _timeZoneProvider;
-  final void Function(String? payload)? _onNotificationTap;
   Future<void> _pendingOperation = Future<void>.value();
   bool _initialized = false;
 
@@ -95,8 +93,9 @@ class WorkoutReminderRepository {
     await _cancelNutritionNotifications();
     if (!settings.workoutReminders &&
         !settings.mealReminders &&
-        !settings.hydrationReminders)
+        !settings.hydrationReminders) {
       return;
+    }
     if (!await _notifications.notificationsEnabled()) return;
 
     final location = await _timeZoneProvider.getLocalLocation();

@@ -93,11 +93,12 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
         _loading = false;
       });
     } on Object {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _failed = true;
           _loading = false;
         });
+      }
     }
   }
 
