@@ -27,3 +27,9 @@ confirmaciones destructivas, información médica o notificaciones del sistema.
 Una acción debe corresponder a una operación real. Las claves de deduplicación
 son opcionales y suprimen repeticiones durante tres segundos. `clear()` permite
 vaciar mensajes en una transición explícita como el cierre de sesión.
+
+Las llamadas reemplazan los avisos en cola para conservar solo el actual y el
+más reciente; un aviso con acción descarta el actual para que Deshacer/Reintentar
+no quede esperando detrás de mensajes anteriores. Se usa en Actividad, Inicio,
+Nutrición, Progreso, Ejercicios, Perfil, onboarding y respaldo. Los errores que
+necesitan resolución siguen dentro del formulario o pantalla cuando corresponde.

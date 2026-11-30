@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/localization/localization_extensions.dart';
+import '../../../core/feedback/app_feedback.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../data/repositories/profile_settings_repository.dart';
@@ -468,7 +469,7 @@ class _CloudSyncSettingsPageState extends State<CloudSyncSettingsPage> {
       await widget.service.deleteRemoteData();
       if (mounted) {
         setState(() => _enabled = false);
-        _showFailure(context.l10n.cloudSyncDeleteCompleted);
+        _showSuccess(context.l10n.cloudSyncDeleteCompleted);
       }
     } on Object {
       if (mounted) _showFailure(context.l10n.cloudSyncDeleteFailed);
@@ -498,7 +499,8 @@ class _CloudSyncSettingsPageState extends State<CloudSyncSettingsPage> {
   };
 
   void _showFailure(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    AppFeedback.error(message);
   }
+
+  void _showSuccess(String message) => AppFeedback.success(message);
 }

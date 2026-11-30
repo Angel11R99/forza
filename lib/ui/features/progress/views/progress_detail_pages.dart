@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/feedback/app_feedback.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/app_surface_card.dart';
@@ -630,8 +632,7 @@ class _BodyEvolutionPageState extends State<BodyEvolutionPage> {
   }
 
   void _showSaveError() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.progressSaveFailed)));
+    AppFeedback.error(context.l10n.progressSaveFailed);
   }
 }
 
@@ -827,9 +828,7 @@ class _MeasurementFormPageState extends State<MeasurementFormPage> {
       if (mounted) Navigator.of(context).pop(entry);
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.progressSaveFailed)),
-        );
+        AppFeedback.error(context.l10n.progressSaveFailed);
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/feedback/app_feedback.dart';
+
 import '../../../../app/localization/device_time_format.dart';
 import '../../../../data/repositories/workout_reminder_repository.dart';
 import '../../../../data/repositories/profile_settings_repository.dart';
@@ -157,17 +159,13 @@ class _ProfileViewState extends State<ProfileView> {
     if (!_profileSettingsLoaded) await _loadProfileSettings();
     if (_profileSettingsLoaded) return true;
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.profileSettingsLoadFailed)),
-      );
+      AppFeedback.error(context.l10n.profileSettingsLoadFailed);
     }
     return false;
   }
 
   void _showSettingsSaveError() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.profileSettingsSaveFailed)),
-    );
+    AppFeedback.error(context.l10n.profileSettingsSaveFailed);
   }
 
   @override
@@ -390,11 +388,12 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   void _openHealthConnections() {
-    final repository = widget.createHealthConnectionRepository?.call() ??
+    final repository =
+        widget.createHealthConnectionRepository?.call() ??
         widget.healthConnectionRepository;
     if (repository == null) return;
-    final ownerScope = widget.accountAuthViewModel.account?.providerUserId ??
-        'guest';
+    final ownerScope =
+        widget.accountAuthViewModel.account?.providerUserId ?? 'guest';
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => HealthConnectionsPage(
@@ -537,19 +536,13 @@ class _ProfileViewState extends State<ProfileView> {
         await widget.profileSettingsRepository.saveNotifications(updated);
       } else if (!await onNotificationsChanged(_notifications, updated)) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.profileReminderPermissionDenied),
-            ),
-          );
+          AppFeedback.warning(context.l10n.profileReminderPermissionDenied);
         }
         return;
       }
     } on WorkoutReminderSyncException {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.profileReminderScheduleFailed)),
-        );
+        AppFeedback.error(context.l10n.profileReminderScheduleFailed);
       }
       return;
     } on Object {

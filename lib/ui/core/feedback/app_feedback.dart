@@ -53,6 +53,10 @@ abstract final class AppFeedback {
         .snackBarTheme
         .contentTextStyle
         ?.color;
+    // Keep transient feedback to one visible item plus the newest message;
+    // avoid stacking stale notices during rapid navigation or batch actions.
+    if (action != null) messenger.hideCurrentSnackBar();
+    messenger.clearSnackBars();
     messenger.showSnackBar(
       SnackBar(
         duration:
@@ -103,6 +107,7 @@ abstract final class AppFeedback {
 
   /// Clears the visible message and deduplication state, for example on logout.
   static void clear() {
+    messengerKey.currentState?.removeCurrentSnackBar();
     messengerKey.currentState?.clearSnackBars();
     _recentKeys.clear();
   }

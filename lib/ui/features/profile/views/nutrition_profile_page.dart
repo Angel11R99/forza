@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/feedback/app_feedback.dart';
+
 import '../../../../app/localization/localization_extensions.dart';
 import '../../../../app/localization/generated/app_localizations.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -125,9 +127,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
     } on Object {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.nutritionProfileSaveError)),
-        );
+        AppFeedback.error(context.l10n.nutritionProfileSaveError);
       }
     }
   }

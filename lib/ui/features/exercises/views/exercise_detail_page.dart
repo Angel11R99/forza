@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/feedback/app_feedback.dart';
+
 import '../../../../domain/models/exercise.dart';
 import '../../../../domain/repositories/exercise_repository.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -286,15 +288,11 @@ class ExerciseDetailPage extends StatelessWidget {
           (uri) => launchUrl(uri, mode: LaunchMode.externalApplication);
       final opened = await open(uri);
       if (!opened && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.exerciseSourceOpenFailure)),
-        );
+        AppFeedback.error(context.l10n.exerciseSourceOpenFailure);
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.exerciseSourceOpenFailure)),
-        );
+        AppFeedback.error(context.l10n.exerciseSourceOpenFailure);
       }
     }
   }

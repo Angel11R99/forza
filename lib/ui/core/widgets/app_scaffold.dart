@@ -15,6 +15,7 @@ import '../../../data/repositories/training_settings_repository.dart';
 import '../../../data/repositories/workout_reminder_repository.dart';
 import '../../../data/repositories/workout_log_repository.dart';
 import '../../../data/services/firestore_backup_sync_service.dart';
+import '../feedback/app_feedback.dart';
 import '../../../app/theme/appearance_controller.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
@@ -304,9 +305,7 @@ class _AppScaffoldState extends State<AppScaffold>
   }
 
   void _showReminderScheduleError() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.profileReminderScheduleFailed)),
-    );
+    AppFeedback.error(context.l10n.profileReminderScheduleFailed);
   }
 
   Future<void> _startFirstRunSetup() async {
@@ -359,9 +358,7 @@ class _AppScaffoldState extends State<AppScaffold>
       await _synchronizeWorkoutRemindersSafely();
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.shellPlanSaveError)),
-        );
+        AppFeedback.error(context.l10n.shellPlanSaveError);
       }
     } finally {
       _isOpeningFirstRun = false;
@@ -482,14 +479,10 @@ class _AppScaffoldState extends State<AppScaffold>
       if (!mounted) return;
       await _synchronizeWorkoutRemindersSafely();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.shellWorkoutSaved)));
+      AppFeedback.success(context.l10n.shellWorkoutSaved);
     } on Object {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.shellWorkoutSaveError)),
-      );
+      AppFeedback.error(context.l10n.shellWorkoutSaveError);
     }
   }
 
@@ -654,9 +647,7 @@ class _AppScaffoldState extends State<AppScaffold>
       await _viewModel.saveTrainingSettings(settings);
     } on Object {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.shellPlanSaveError)));
+      AppFeedback.error(context.l10n.shellPlanSaveError);
       return;
     }
     await _synchronizeWorkoutRemindersSafely();

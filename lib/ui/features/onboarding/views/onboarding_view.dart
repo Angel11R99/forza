@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/feedback/app_feedback.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -762,15 +764,11 @@ class _OnboardingViewState extends State<OnboardingView> {
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.exerciseSourceOpenFailure)),
-        );
+        AppFeedback.error(context.l10n.exerciseSourceOpenFailure);
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.exerciseSourceOpenFailure)),
-        );
+        AppFeedback.error(context.l10n.exerciseSourceOpenFailure);
       }
     }
   }
