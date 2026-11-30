@@ -996,6 +996,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nutritionProfileBudgetAny => 'Sin preferencia';
 
   @override
+  String get nutritionProfileHideCalories => 'Ocultar estimaciones de calorías';
+
+  @override
+  String get nutritionProfileHideCaloriesHint =>
+      'Muestra las comidas del plan sin cifras de calorías.';
+
+  @override
   String get nutritionProfileCountry => 'País de compra (código ISO)';
 
   @override

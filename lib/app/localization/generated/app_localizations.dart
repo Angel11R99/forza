@@ -1754,6 +1754,18 @@ abstract class AppLocalizations {
   /// **'No preference'**
   String get nutritionProfileBudgetAny;
 
+  /// No description provided for @nutritionProfileHideCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide calorie estimates'**
+  String get nutritionProfileHideCalories;
+
+  /// No description provided for @nutritionProfileHideCaloriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show meals without calorie numbers in the nutrition plan.'**
+  String get nutritionProfileHideCaloriesHint;
+
   /// No description provided for @nutritionProfileCountry.
   ///
   /// In en, this message translates to:

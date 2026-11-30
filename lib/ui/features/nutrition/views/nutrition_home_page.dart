@@ -662,6 +662,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
                 _TodayTab(
                   day: day,
                   catalog: _catalog!,
+                  hideCalorieMetrics: _profile!.hideCalorieMetrics,
                   entries: _entries,
                   onToggleConsumed: _togglePlannedMeal,
                   onAdjustEntry: _adjustEntry,
@@ -672,7 +673,11 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
                   onReview: _openReview,
                   onDeferReview: _deferReview,
                 ),
-                _WeekTab(plan: plan, catalog: _catalog!),
+                _WeekTab(
+                  plan: plan,
+                  catalog: _catalog!,
+                  hideCalorieMetrics: _profile!.hideCalorieMetrics,
+                ),
                 _RecipesTab(
                   catalog: _catalog!,
                   repository: _privateRecipeRepository,
@@ -843,6 +848,7 @@ class _TodayTab extends StatelessWidget {
   const _TodayTab({
     required this.day,
     required this.catalog,
+    required this.hideCalorieMetrics,
     required this.entries,
     required this.onToggleConsumed,
     required this.onAdjustEntry,
@@ -856,6 +862,7 @@ class _TodayTab extends StatelessWidget {
 
   final MealPlanDay day;
   final NutritionCatalog catalog;
+  final bool hideCalorieMetrics;
   final List<MealEntry> entries;
   final Future<void> Function(PlannedMeal meal, bool consumed) onToggleConsumed;
   final ValueChanged<MealEntry> onAdjustEntry;
@@ -939,6 +946,7 @@ class _TodayTab extends StatelessWidget {
           _MealCard(
             meal: day.meals[index],
             catalog: catalog,
+            hideCalorieMetrics: hideCalorieMetrics,
             consumed: entries.any(
               (entry) =>
                   entry.type == MealEntryType.consumedPlanned &&
@@ -1642,10 +1650,15 @@ String _formatWater(int ml, String locale) {
 }
 
 class _WeekTab extends StatelessWidget {
-  const _WeekTab({required this.plan, required this.catalog});
+  const _WeekTab({
+    required this.plan,
+    required this.catalog,
+    required this.hideCalorieMetrics,
+  });
 
   final NutritionWeekPlan plan;
   final NutritionCatalog catalog;
+  final bool hideCalorieMetrics;
 
   @override
   Widget build(BuildContext context) => ListView.builder(
@@ -1667,7 +1680,11 @@ class _WeekTab extends StatelessWidget {
             for (final meal in day.meals)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.x2),
-                child: _MealCard(meal: meal, catalog: catalog),
+                child: _MealCard(
+                  meal: meal,
+                  catalog: catalog,
+                  hideCalorieMetrics: hideCalorieMetrics,
+                ),
               ),
           ],
         ),
@@ -2730,6 +2747,7 @@ class _MealCard extends StatelessWidget {
   const _MealCard({
     required this.meal,
     required this.catalog,
+    this.hideCalorieMetrics = false,
     this.consumed = false,
     this.onConsumedChanged,
     this.onAdjust,
@@ -2737,6 +2755,7 @@ class _MealCard extends StatelessWidget {
 
   final PlannedMeal meal;
   final NutritionCatalog catalog;
+  final bool hideCalorieMetrics;
   final bool consumed;
   final ValueChanged<bool>? onConsumedChanged;
   final VoidCallback? onAdjust;
@@ -2753,7 +2772,7 @@ class _MealCard extends StatelessWidget {
             _localizedRecipe(context, meal),
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          if (energy != null) ...[
+          if (!hideCalorieMetrics && energy != null) ...[
             const SizedBox(height: AppSpacing.x1),
             Text(
               context.l10n.nutritionRecipeEstimate(energy.round()),

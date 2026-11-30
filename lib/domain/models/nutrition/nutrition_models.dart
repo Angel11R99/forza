@@ -37,6 +37,7 @@ class NutritionProfile {
     this.unavailableFoodIds = const [],
     this.kitchenMinutes,
     this.budget = RelativeFoodCost.moderate,
+    this.hideCalorieMetrics = false,
   });
 
   final String id;
@@ -54,6 +55,7 @@ class NutritionProfile {
   final List<String> unavailableFoodIds;
   final int? kitchenMinutes;
   final RelativeFoodCost budget;
+  final bool hideCalorieMetrics;
 
   bool get isValid =>
       id.trim().isNotEmpty &&
@@ -85,6 +87,7 @@ class NutritionProfile {
     'unavailableFoodIds': unavailableFoodIds,
     'kitchenMinutes': kitchenMinutes,
     'budget': budget.name,
+    'hideCalorieMetrics': hideCalorieMetrics,
   };
 
   factory NutritionProfile.fromJson(Map<String, Object?> json) {
@@ -99,9 +102,11 @@ class NutritionProfile {
     final updatedAt = json['updatedAt'];
     final rawRestrictions = json['restrictions'];
     final rawUnavailable = json['unavailableFoodIds'];
+    final hideCalories = json['hideCalorieMetrics'];
     if (updatedAt is! String ||
         rawRestrictions is! List ||
-        (rawUnavailable != null && rawUnavailable is! List)) {
+        (rawUnavailable != null && rawUnavailable is! List) ||
+        (hideCalories != null && hideCalories is! bool)) {
       throw const FormatException('El perfil nutricional no es válido.');
     }
     final restrictions = <FoodRestriction>[];
@@ -147,6 +152,7 @@ class NutritionProfile {
       budget:
           enumValue(RelativeFoodCost.values, json['budget']) ??
           RelativeFoodCost.moderate,
+      hideCalorieMetrics: hideCalories is bool ? hideCalories : false,
     );
     if (date == null || !profile.isValid) {
       throw const FormatException('El perfil nutricional no es válido.');
