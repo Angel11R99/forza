@@ -154,6 +154,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       l10n.nutritionProfilePersonalSection,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
+                    const SizedBox(height: AppSpacing.formLabelControl),
                     TextFormField(
                       controller: _age,
                       keyboardType: TextInputType.number,
@@ -170,6 +171,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                             : null;
                       },
                     ),
+                    const SizedBox(height: AppSpacing.formField),
                     TextFormField(
                       controller: _height,
                       keyboardType: const TextInputType.numberWithOptions(
@@ -188,11 +190,12 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                             : null;
                       },
                     ),
-                    const SizedBox(height: AppSpacing.x4),
+                    const SizedBox(height: AppSpacing.formSection),
                     Text(
                       l10n.nutritionProfilePreferencesSection,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
+                    const SizedBox(height: AppSpacing.formLabelControl),
                     DropdownButtonFormField<NutritionGoal?>(
                       initialValue: _goal,
                       isExpanded: true,
@@ -213,6 +216,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       ],
                       onChanged: (value) => setState(() => _goal = value),
                     ),
+                    const SizedBox(height: AppSpacing.formField),
                     DropdownButtonFormField<DietaryPattern>(
                       initialValue: _diet,
                       isExpanded: true,
@@ -230,6 +234,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       onChanged: (value) =>
                           setState(() => _diet = value ?? _diet),
                     ),
+                    const SizedBox(height: AppSpacing.formField),
                     DropdownButtonFormField<BodyType>(
                       initialValue: _bodyType,
                       isExpanded: true,
@@ -247,10 +252,12 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       onChanged: (value) =>
                           setState(() => _bodyType = value ?? _bodyType),
                     ),
+                    const SizedBox(height: AppSpacing.formLabelControl),
                     Text(
                       l10n.nutritionProfileSomatotypeNote,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+                    const SizedBox(height: AppSpacing.formLabelControl),
                     DropdownButtonFormField<RelativeFoodCost>(
                       initialValue: _budget,
                       isExpanded: true,
@@ -273,6 +280,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       onChanged: (value) =>
                           setState(() => _budget = value ?? _budget),
                     ),
+                    const SizedBox(height: AppSpacing.formField),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.nutritionProfileCountry),
@@ -280,6 +288,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                       trailing: const Icon(Icons.search),
                       onTap: _chooseCountry,
                     ),
+                    const SizedBox(height: AppSpacing.formLabelControl),
                     TextFormField(
                       key: const ValueKey('nutrition-profile-region'),
                       controller: _region,
@@ -290,11 +299,12 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                         helperText: l10n.nutritionProfileRegionHint,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.x4),
+                    const SizedBox(height: AppSpacing.formSection),
                     Text(
                       l10n.nutritionProfileRestrictionsSection,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
+                    const SizedBox(height: AppSpacing.formLabelControl),
                     TextFormField(
                       controller: _allergies,
                       decoration: InputDecoration(
@@ -302,6 +312,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                         helperText: l10n.nutritionProfileListHint,
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.formField),
                     TextFormField(
                       controller: _intolerances,
                       decoration: InputDecoration(
@@ -309,6 +320,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                         helperText: l10n.nutritionProfileListHint,
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.formField),
                     TextFormField(
                       controller: _excluded,
                       decoration: InputDecoration(
@@ -316,7 +328,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                         helperText: l10n.nutritionProfileListHint,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.x4),
+                    const SizedBox(height: AppSpacing.formSection),
                     Text(
                       l10n.nutritionProfilePrivacyNote,
                       style: Theme.of(context).textTheme.bodySmall,

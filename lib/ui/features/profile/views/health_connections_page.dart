@@ -8,6 +8,7 @@ import '../../../../data/services/health_platform_service.dart';
 import '../../../../domain/models/health/imported_health_record.dart';
 import '../../../../app/localization/localization_extensions.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../core/feedback/app_feedback.dart';
 
 class HealthConnectionsPage extends StatefulWidget {
   const HealthConnectionsPage({
@@ -92,7 +93,11 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
         _loading = false;
       });
     } on Object {
-      if (mounted) setState(() { _failed = true; _loading = false; });
+      if (mounted)
+        setState(() {
+          _failed = true;
+          _loading = false;
+        });
     }
   }
 
@@ -144,7 +149,9 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
       setState(() {
         _records = [
           ...imported,
-          ..._records.where((old) => !imported.any((item) => item.id == old.id)),
+          ..._records.where(
+            (old) => !imported.any((item) => item.id == old.id),
+          ),
         ]..sort((a, b) => b.startAt.compareTo(a.startAt));
         _lastImport = now;
         _hasConnection = true;
@@ -197,9 +204,7 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
   }
 
   void _message(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppFeedback.info(message);
   }
 
   String _typeLabel(BuildContext context, String type) => switch (type) {
@@ -212,7 +217,9 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
 
   String _permissionStatus(BuildContext context, String type) {
     final status = _permissions[type];
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS && status == null) {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        status == null) {
       return context.l10n.healthPermissionUnverifiable;
     }
     return status == true
@@ -229,50 +236,62 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: EdgeInsets.all(AppSpacing.pageGutter(
-                  MediaQuery.sizeOf(context).width,
-                )),
+                padding: EdgeInsets.all(
+                  AppSpacing.pageGutter(MediaQuery.sizeOf(context).width),
+                ),
                 children: [
                   Text(
                     context.l10n.healthConnectionsDescription,
                     style: theme.textTheme.bodyLarge,
                   ),
-                  const SizedBox(height: AppSpacing.x4),
+                  const SizedBox(height: AppSpacing.formSection),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.x4),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(children: [
-                            const Icon(Icons.shield_outlined),
-                            const SizedBox(width: AppSpacing.x2),
-                            Expanded(child: Text(
-                              context.l10n.healthLocalOnlyTitle,
-                              style: theme.textTheme.titleMedium,
-                            )),
-                          ]),
+                          Row(
+                            children: [
+                              const Icon(Icons.shield_outlined),
+                              const SizedBox(width: AppSpacing.x2),
+                              Expanded(
+                                child: Text(
+                                  context.l10n.healthLocalOnlyTitle,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: AppSpacing.x2),
                           Text(context.l10n.healthLocalOnlyDescription),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.x4),
+                  const SizedBox(height: AppSpacing.formSection),
                   if (!_available || _failed)
                     Card(
                       child: ListTile(
-                        leading: Icon(_failed ? Icons.error_outline : Icons.info_outline),
-                        title: Text(_failed
-                            ? context.l10n.healthStatusUnavailable
-                            : !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
-                                ? context.l10n.healthIosPendingTitle
-                                : context.l10n.healthDeviceUnsupported),
-                        subtitle: Text(_failed
-                            ? context.l10n.healthTryAgain
-                            : !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
-                                ? context.l10n.healthIosPendingDescription
-                                : context.l10n.healthDeviceUnsupportedDescription),
+                        leading: Icon(
+                          _failed ? Icons.error_outline : Icons.info_outline,
+                        ),
+                        title: Text(
+                          _failed
+                              ? context.l10n.healthStatusUnavailable
+                              : !kIsWeb &&
+                                    defaultTargetPlatform == TargetPlatform.iOS
+                              ? context.l10n.healthIosPendingTitle
+                              : context.l10n.healthDeviceUnsupported,
+                        ),
+                        subtitle: Text(
+                          _failed
+                              ? context.l10n.healthTryAgain
+                              : !kIsWeb &&
+                                    defaultTargetPlatform == TargetPlatform.iOS
+                              ? context.l10n.healthIosPendingDescription
+                              : context.l10n.healthDeviceUnsupportedDescription,
+                        ),
                         trailing: _failed
                             ? IconButton(
                                 tooltip: context.l10n.commonRetry,
@@ -283,22 +302,32 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
                       ),
                     )
                   else ...[
-                    Text(context.l10n.healthChooseData, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: AppSpacing.x2),
+                    Text(
+                      context.l10n.healthChooseData,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.formLabelControl),
                     for (final type in _typeNames)
-                      CheckboxListTile(
-                        value: _selected.contains(type),
-                        onChanged: _syncing ? null : (value) => _setSelected(type, value ?? false),
-                        title: Text(_typeLabel(context, type)),
-                        subtitle: Text(switch (type) {
-                          'STEPS' => context.l10n.healthStepsReason,
-                          'WEIGHT' => context.l10n.healthWeightReason,
-                          'SLEEP_SESSION' => context.l10n.healthSleepReason,
-                          _ => context.l10n.healthWorkoutReason,
-                        }),
-                        controlAffinity: ListTileControlAffinity.leading,
-                        contentPadding: EdgeInsets.zero,
-                        minTileHeight: 56,
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSpacing.formField,
+                        ),
+                        child: CheckboxListTile(
+                          value: _selected.contains(type),
+                          onChanged: _syncing
+                              ? null
+                              : (value) => _setSelected(type, value ?? false),
+                          title: Text(_typeLabel(context, type)),
+                          subtitle: Text(switch (type) {
+                            'STEPS' => context.l10n.healthStepsReason,
+                            'WEIGHT' => context.l10n.healthWeightReason,
+                            'SLEEP_SESSION' => context.l10n.healthSleepReason,
+                            _ => context.l10n.healthWorkoutReason,
+                          }),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
+                          minTileHeight: 56,
+                        ),
                       ),
                     if (_hasConnection && _selected.isNotEmpty)
                       Padding(
@@ -306,7 +335,12 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
                         child: Text(
                           !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
                               ? context.l10n.healthIosPermissionCaveat
-                              : _selected.map((type) => '${_typeLabel(context, type)}: ${_permissionStatus(context, type)}').join('\n'),
+                              : _selected
+                                    .map(
+                                      (type) =>
+                                          '${_typeLabel(context, type)}: ${_permissionStatus(context, type)}',
+                                    )
+                                    .join('\n'),
                           style: theme.textTheme.bodySmall,
                         ),
                       ),
@@ -314,29 +348,43 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
                     FilledButton.icon(
                       onPressed: _syncing ? null : _connectAndImport,
                       icon: _syncing
-                          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Icon(Icons.sync),
-                      label: Text(_syncing
-                          ? context.l10n.healthImporting
-                          : _hasConnection
-                              ? context.l10n.healthImportNow
-                              : context.l10n.healthConnect),
+                      label: Text(
+                        _syncing
+                            ? context.l10n.healthImporting
+                            : _hasConnection
+                            ? context.l10n.healthImportNow
+                            : context.l10n.healthConnect,
+                      ),
                     ),
                     if (_lastImport != null) ...[
                       const SizedBox(height: AppSpacing.x3),
-                      Text('${context.l10n.healthLastImport} ${_formatDate(_lastImport!)}'),
+                      Text(
+                        '${context.l10n.healthLastImport} ${_formatDate(_lastImport!)}',
+                      ),
                       const SizedBox(height: AppSpacing.x1),
-                      Text('${context.l10n.healthImportedRecordCount} $_recordCount'),
+                      Text(
+                        '${context.l10n.healthImportedRecordCount} $_recordCount',
+                      ),
                     ],
                     if (_records.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.x6),
-                      Text(context.l10n.healthRecentData, style: theme.textTheme.titleMedium),
+                      Text(
+                        context.l10n.healthRecentData,
+                        style: theme.textTheme.titleMedium,
+                      ),
                       const SizedBox(height: AppSpacing.x2),
                       for (final record in _records.take(12))
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(_typeLabel(context, record.dataType)),
-                          subtitle: Text('${MaterialLocalizations.of(context).formatShortDate(record.startAt.toLocal())} · ${record.sourceName} · ${record.sourcePlatform}'),
+                          subtitle: Text(
+                            '${MaterialLocalizations.of(context).formatShortDate(record.startAt.toLocal())} · ${record.sourceName} · ${record.sourcePlatform}',
+                          ),
                           trailing: Text('${record.value} ${record.unit}'),
                           dense: false,
                         ),
@@ -356,6 +404,6 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
     );
   }
 
-  String _formatDate(DateTime date) => MaterialLocalizations.of(context)
-      .formatMediumDate(date.toLocal());
+  String _formatDate(DateTime date) =>
+      MaterialLocalizations.of(context).formatMediumDate(date.toLocal());
 }
