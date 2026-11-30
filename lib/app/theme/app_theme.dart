@@ -224,6 +224,9 @@ abstract final class AppTheme {
         filled: true,
         fillColor: colors.surfaceMuted,
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        // Keep localized helper and validation copy readable when it wraps.
+        helperMaxLines: 3,
+        errorMaxLines: 3,
         hintStyle: TextStyle(color: colors.textSecondary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.control),
