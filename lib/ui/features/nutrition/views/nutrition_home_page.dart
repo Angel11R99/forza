@@ -936,7 +936,7 @@ class _WelcomeState extends StatelessWidget {
               label: Text(l10n.nutritionLogAddFood),
             ),
             const SizedBox(height: AppSpacing.x1),
-            TextButton.icon(
+            OutlinedButton.icon(
               onPressed: onLogEatingOut,
               icon: const Icon(Icons.restaurant_outlined),
               label: Text(l10n.nutritionEatingOutRegister),
@@ -1024,7 +1024,7 @@ class _NoSafePlan extends StatelessWidget {
             label: Text(context.l10n.nutritionLogAddFood),
           ),
           const SizedBox(height: AppSpacing.x1),
-          TextButton.icon(
+          OutlinedButton.icon(
             onPressed: onLogEatingOut,
             icon: const Icon(Icons.restaurant_outlined),
             label: Text(context.l10n.nutritionEatingOutRegister),
@@ -1131,7 +1131,7 @@ class _TodayTab extends StatelessWidget {
                 icon: const Icon(Icons.add_rounded),
                 label: Text(context.l10n.nutritionLogAddFood),
               ),
-              TextButton.icon(
+              OutlinedButton.icon(
                 onPressed: onLogEatingOut,
                 icon: const Icon(Icons.restaurant_outlined),
                 label: Text(context.l10n.nutritionEatingOutRegister),
@@ -3766,7 +3766,7 @@ NutritionProfile _profileWithoutFood(NutritionProfile profile, String foodId) =>
       version: profile.version + 1,
       updatedAt: DateTime.now().toUtc(),
       goal: profile.goal,
-      ageYears: profile.ageYears,
+      dateOfBirth: profile.dateOfBirth,
       heightCm: profile.heightCm,
       bodyType: profile.bodyType,
       countryCode: profile.countryCode,

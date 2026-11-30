@@ -42,7 +42,7 @@ void main() {
       id: 'local',
       version: 3,
       updatedAt: DateTime.utc(2026, 11, 27),
-      ageYears: 30,
+      dateOfBirth: DateTime(1996, 11, 30),
       heightCm: 170,
       countryCode: 'VE',
       region: 'Miranda',
@@ -55,12 +55,28 @@ void main() {
     final restored = NutritionProfile.fromJson(profile.toJson());
 
     expect(restored.isValid, isTrue);
-    expect(restored.ageYears, 30);
+    expect(restored.ageOn(DateTime(2026, 11, 29)), 29);
+    expect(restored.ageOn(DateTime(2026, 11, 30)), 30);
     expect(restored.heightCm, 170);
     expect(restored.region, 'Miranda');
     expect(restored.restrictions.single.type, FoodRestrictionType.allergy);
     expect(restored.restrictions.single.value, 'peanut');
   });
+
+  test(
+    'legacy stored age is discarded because it cannot recover birth date',
+    () {
+      final json = NutritionProfile(
+        id: 'old',
+        version: 1,
+        updatedAt: DateTime.utc(2026),
+      ).toJson()..['ageYears'] = 35;
+
+      final restored = NutritionProfile.fromJson(json);
+      expect(restored.dateOfBirth, isNull);
+      expect(restored.ageYears, isNull);
+    },
+  );
 
   test('catalog and recipes reject invalid provenance and amounts', () {
     final food = Food(

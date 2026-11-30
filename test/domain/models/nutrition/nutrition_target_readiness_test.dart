@@ -21,7 +21,13 @@ void main() {
           id: 'local',
           version: 1,
           updatedAt: DateTime.utc(2026),
-          ageYears: age,
+          dateOfBirth: age == null
+              ? null
+              : DateTime(
+                  DateTime.now().year - age,
+                  DateTime.now().month,
+                  DateTime.now().day,
+                ),
           heightCm: height,
           goal: goal,
         ),

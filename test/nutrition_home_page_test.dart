@@ -333,7 +333,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await _pumpUntilLoaded(tester);
 
-    await tester.enterText(find.byType(TextFormField).first, '35');
+    await tester.tap(find.text('Date of birth'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
     final profileScroll = find
         .ancestor(
           of: find.byType(TextFormField).first,
@@ -365,7 +368,7 @@ void main() {
 
     final saved = await repository.loadNutritionProfile();
     expect(saved?.version, 2);
-    expect(saved?.ageYears, 35);
+    expect(saved?.ageYears, 18);
     expect(tester.takeException(), isNull);
   });
 
@@ -524,7 +527,7 @@ void main() {
     await tester.tap(find.text('Set preferences'));
     await tester.pump(const Duration(milliseconds: 400));
     await _pumpUntilLoaded(tester);
-    expect(find.text('Age (years)'), findsOneWidget);
+    expect(find.text('Date of birth'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

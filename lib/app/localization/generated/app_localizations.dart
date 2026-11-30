@@ -1574,11 +1574,17 @@ abstract class AppLocalizations {
   /// **'About you'**
   String get nutritionProfilePersonalSection;
 
-  /// No description provided for @nutritionProfileAge.
+  /// No description provided for @nutritionProfileBirthDate.
   ///
   /// In en, this message translates to:
-  /// **'Age (years)'**
-  String get nutritionProfileAge;
+  /// **'Date of birth'**
+  String get nutritionProfileBirthDate;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get commonClear;
 
   /// No description provided for @nutritionProfileOptional.
   ///
@@ -1586,11 +1592,11 @@ abstract class AppLocalizations {
   /// **'Optional · only used if you choose to provide it'**
   String get nutritionProfileOptional;
 
-  /// No description provided for @nutritionProfileAgeError.
+  /// No description provided for @nutritionProfileBirthDateError.
   ///
   /// In en, this message translates to:
-  /// **'Enter an age from 13 to 120, or leave it blank.'**
-  String get nutritionProfileAgeError;
+  /// **'The date must correspond to an age from 13 to 120.'**
+  String get nutritionProfileBirthDateError;
 
   /// No description provided for @nutritionProfileHeight.
   ///

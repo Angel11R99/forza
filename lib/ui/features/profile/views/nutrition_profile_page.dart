@@ -30,7 +30,7 @@ class NutritionProfilePage extends StatefulWidget {
 
 class _NutritionProfilePageState extends State<NutritionProfilePage> {
   final _formKey = GlobalKey<FormState>();
-  final _age = TextEditingController();
+  final _birthDateText = TextEditingController();
   final _height = TextEditingController();
   final _region = TextEditingController();
   final _allergies = TextEditingController();
@@ -47,6 +47,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
   NutritionCatalog? _catalog;
   Set<String> _unavailableFoodIds = {};
   bool _hideCalorieMetrics = false;
+  DateTime? _dateOfBirth;
   late final _catalogRepository =
       widget.catalogRepository ?? NutritionCatalogRepository();
 
@@ -58,7 +59,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
 
   @override
   void dispose() {
-    _age.dispose();
+    _birthDateText.dispose();
     _height.dispose();
     _region.dispose();
     _allergies.dispose();
@@ -84,7 +85,11 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
         _catalog = catalog;
         _unavailableFoodIds = {...?profile?.unavailableFoodIds};
         _hideCalorieMetrics = profile?.hideCalorieMetrics ?? false;
-        _age.text = profile?.ageYears?.toString() ?? '';
+        _dateOfBirth = profile?.dateOfBirth;
+        _birthDateText.text = profile?.dateOfBirth == null
+            ? ''
+            : MaterialLocalizations.of(context)
+                  .formatMediumDate(profile!.dateOfBirth!);
         _height.text = profile?.heightCm?.toString() ?? '';
         _countryCode = profile?.countryCode;
         _region.text = profile?.region ?? '';
@@ -119,7 +124,7 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
       id: previous?.id ?? 'local-nutrition-profile',
       version: (previous?.version ?? 0) + 1,
       updatedAt: DateTime.now(),
-      ageYears: int.tryParse(_age.text),
+      dateOfBirth: _dateOfBirth,
       heightCm: double.tryParse(_height.text.replaceAll(',', '.')),
       bodyType: _bodyType,
       goal: _goal,
@@ -179,19 +184,31 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
                     ),
                     const SizedBox(height: AppSpacing.formLabelControl),
                     TextFormField(
-                      controller: _age,
-                      keyboardType: TextInputType.number,
+                      controller: _birthDateText,
+                      readOnly: true,
+                      onTap: _saving ? null : _pickBirthDate,
                       decoration: InputDecoration(
-                        labelText: l10n.nutritionProfileAge,
+                        labelText: l10n.nutritionProfileBirthDate,
                         helperText: l10n.nutritionProfileOptional,
                         helperMaxLines: 2,
+                        suffixIcon: _dateOfBirth == null
+                            ? const Icon(Icons.calendar_today_outlined)
+                            : IconButton(
+                                tooltip: l10n.commonClear,
+                                onPressed: _saving
+                                    ? null
+                                    : () => setState(() {
+                                        _dateOfBirth = null;
+                                        _birthDateText.clear();
+                                      }),
+                                icon: const Icon(Icons.clear_rounded),
+                              ),
                       ),
                       validator: (value) {
-                        final text = value?.trim() ?? '';
-                        if (text.isEmpty) return null;
-                        final age = int.tryParse(text);
-                        return age == null || age < 13 || age > 120
-                            ? l10n.nutritionProfileAgeError
+                        if (_dateOfBirth == null) return null;
+                        final age = _ageOn(_dateOfBirth!, DateTime.now());
+                        return age < 13 || age > 120
+                            ? l10n.nutritionProfileBirthDateError
                             : null;
                       },
                     ),
@@ -499,6 +516,34 @@ class _NutritionProfilePageState extends State<NutritionProfilePage> {
           .map((item) => item.value)
           .join(', ') ??
       '';
+
+  int _ageOn(DateTime birthDate, DateTime reference) {
+    var years = reference.year - birthDate.year;
+    if (reference.month < birthDate.month ||
+        (reference.month == birthDate.month && reference.day < birthDate.day)) {
+      years--;
+    }
+    return years;
+  }
+
+  Future<void> _pickBirthDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final firstDate = DateTime(today.year - 120, today.month, today.day);
+    final initialDate =
+        _dateOfBirth ?? DateTime(today.year - 18, today.month, today.day);
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: initialDate.isBefore(firstDate) ? firstDate : initialDate,
+      firstDate: firstDate,
+      lastDate: today,
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      _dateOfBirth = DateUtils.dateOnly(selected);
+      _birthDateText.text = MaterialLocalizations.of(context)
+          .formatMediumDate(_dateOfBirth!);
+    });
+  }
 
   List<FoodRestriction> _parseRestrictions(
     String value,

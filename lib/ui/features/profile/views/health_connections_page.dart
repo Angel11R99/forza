@@ -246,61 +246,34 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
                     style: theme.textTheme.bodyLarge,
                   ),
                   const SizedBox(height: AppSpacing.formSection),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.x4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.shield_outlined),
-                              const SizedBox(width: AppSpacing.x2),
-                              Expanded(
-                                child: Text(
-                                  context.l10n.healthLocalOnlyTitle,
-                                  style: theme.textTheme.titleMedium,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.x2),
-                          Text(context.l10n.healthLocalOnlyDescription),
-                        ],
-                      ),
-                    ),
+                  _HealthInfoCard(
+                    icon: Icons.shield_outlined,
+                    title: context.l10n.healthLocalOnlyTitle,
+                    description: context.l10n.healthLocalOnlyDescription,
                   ),
                   const SizedBox(height: AppSpacing.formSection),
                   if (!_available || _failed)
-                    Card(
-                      child: ListTile(
-                        leading: Icon(
-                          _failed ? Icons.error_outline : Icons.info_outline,
-                        ),
-                        title: Text(
-                          _failed
-                              ? context.l10n.healthStatusUnavailable
-                              : !kIsWeb &&
-                                    defaultTargetPlatform == TargetPlatform.iOS
-                              ? context.l10n.healthIosPendingTitle
-                              : context.l10n.healthDeviceUnsupported,
-                        ),
-                        subtitle: Text(
-                          _failed
-                              ? context.l10n.healthTryAgain
-                              : !kIsWeb &&
-                                    defaultTargetPlatform == TargetPlatform.iOS
-                              ? context.l10n.healthIosPendingDescription
-                              : context.l10n.healthDeviceUnsupportedDescription,
-                        ),
-                        trailing: _failed
-                            ? IconButton(
-                                tooltip: context.l10n.commonRetry,
-                                onPressed: _load,
-                                icon: const Icon(Icons.refresh),
-                              )
-                            : null,
-                      ),
+                    _HealthInfoCard(
+                      icon: _failed ? Icons.error_outline : Icons.info_outline,
+                      title: _failed
+                          ? context.l10n.healthStatusUnavailable
+                          : !kIsWeb &&
+                                defaultTargetPlatform == TargetPlatform.iOS
+                          ? context.l10n.healthIosPendingTitle
+                          : context.l10n.healthDeviceUnsupported,
+                      description: _failed
+                          ? context.l10n.healthTryAgain
+                          : !kIsWeb &&
+                                defaultTargetPlatform == TargetPlatform.iOS
+                          ? context.l10n.healthIosPendingDescription
+                          : context.l10n.healthDeviceUnsupportedDescription,
+                      action: _failed
+                          ? IconButton(
+                              tooltip: context.l10n.commonRetry,
+                              onPressed: _load,
+                              icon: const Icon(Icons.refresh),
+                            )
+                          : null,
                     )
                   else ...[
                     Text(
@@ -407,4 +380,52 @@ class _HealthConnectionsPageState extends State<HealthConnectionsPage>
 
   String _formatDate(DateTime date) =>
       MaterialLocalizations.of(context).formatMediumDate(date.toLocal());
+}
+
+class _HealthInfoCard extends StatelessWidget {
+  const _HealthInfoCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.x4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 24,
+              child: Icon(icon, size: 22, color: theme.colorScheme.onSurface),
+            ),
+            const SizedBox(width: AppSpacing.x2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: AppSpacing.x1),
+                  Text(description, style: theme.textTheme.bodyMedium),
+                ],
+              ),
+            ),
+            if (action != null) ...[
+              const SizedBox(width: AppSpacing.x1),
+              action!,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }

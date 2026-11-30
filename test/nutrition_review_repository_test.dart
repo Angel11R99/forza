@@ -97,7 +97,7 @@ extension on NutritionProfile {
     version: version,
     updatedAt: date,
     goal: goal,
-    ageYears: ageYears,
+    dateOfBirth: dateOfBirth,
     heightCm: heightCm,
     bodyType: bodyType,
     countryCode: countryCode,

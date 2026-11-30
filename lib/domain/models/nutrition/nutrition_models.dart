@@ -26,7 +26,7 @@ class NutritionProfile {
     required this.version,
     required this.updatedAt,
     this.goal,
-    this.ageYears,
+    this.dateOfBirth,
     this.heightCm,
     this.bodyType = BodyType.unknown,
     this.countryCode,
@@ -44,7 +44,20 @@ class NutritionProfile {
   final int version;
   final DateTime updatedAt;
   final NutritionGoal? goal;
-  final int? ageYears;
+  final DateTime? dateOfBirth;
+  int? get ageYears => ageOn(DateTime.now());
+
+  int? ageOn(DateTime reference) {
+    final birth = dateOfBirth;
+    if (birth == null) return null;
+    var years = reference.year - birth.year;
+    if (reference.month < birth.month ||
+        (reference.month == birth.month && reference.day < birth.day)) {
+      years--;
+    }
+    return years;
+  }
+
   final double? heightCm;
   final BodyType bodyType;
   final String? countryCode;
@@ -61,7 +74,10 @@ class NutritionProfile {
       id.trim().isNotEmpty &&
       version > 0 &&
       (mealsPerDay == null || (mealsPerDay! >= 1 && mealsPerDay! <= 10)) &&
-      (ageYears == null || (ageYears! >= 13 && ageYears! <= 120)) &&
+      (dateOfBirth == null ||
+          (ageYears! >= 13 &&
+              ageYears! <= 120 &&
+              !dateOfBirth!.isAfter(DateTime.now()))) &&
       (heightCm == null ||
           (heightCm!.isFinite && heightCm! >= 100 && heightCm! <= 250)) &&
       (kitchenMinutes == null || kitchenMinutes! >= 0) &&
@@ -74,7 +90,9 @@ class NutritionProfile {
     'version': version,
     'updatedAt': updatedAt.toUtc().toIso8601String(),
     'goal': goal?.name,
-    'ageYears': ageYears,
+    'dateOfBirth': dateOfBirth == null
+        ? null
+        : '${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}',
     'heightCm': heightCm,
     'bodyType': bodyType.name,
     'countryCode': countryCode,
@@ -125,7 +143,10 @@ class NutritionProfile {
     final version = json['version'];
     final region = json['region'];
     final height = json['heightCm'];
-    final age = json['ageYears'];
+    final rawBirthDate = json['dateOfBirth'];
+    final birthDate = rawBirthDate is String
+        ? DateTime.tryParse(rawBirthDate)
+        : null;
     final meals = json['mealsPerDay'];
     final kitchen = json['kitchenMinutes'];
     final unavailable = rawUnavailable == null
@@ -136,7 +157,11 @@ class NutritionProfile {
       version: version is int ? version : 0,
       updatedAt: date ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       goal: enumValue(NutritionGoal.values, json['goal']),
-      ageYears: age is int ? age : null,
+      // Legacy ages are intentionally discarded: they cannot be converted
+      // into an accurate birth date and may already be stale.
+      dateOfBirth: birthDate == null
+          ? null
+          : DateTime(birthDate.year, birthDate.month, birthDate.day),
       heightCm: height is num ? height.toDouble() : null,
       bodyType:
           enumValue(BodyType.values, json['bodyType']) ?? BodyType.unknown,

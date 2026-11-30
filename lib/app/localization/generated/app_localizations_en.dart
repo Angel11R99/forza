@@ -897,15 +897,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionProfilePersonalSection => 'About you';
 
   @override
-  String get nutritionProfileAge => 'Age (years)';
+  String get nutritionProfileBirthDate => 'Date of birth';
+
+  @override
+  String get commonClear => 'Clear';
 
   @override
   String get nutritionProfileOptional =>
       'Optional · only used if you choose to provide it';
 
   @override
-  String get nutritionProfileAgeError =>
-      'Enter an age from 13 to 120, or leave it blank.';
+  String get nutritionProfileBirthDateError =>
+      'The date must correspond to an age from 13 to 120.';
 
   @override
   String get nutritionProfileHeight => 'Height (cm)';
