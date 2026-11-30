@@ -1145,5 +1145,21 @@ String _localizedSessionFocus(BuildContext context, String focus) =>
       'Pecho, espalda y hombros' => context.l10n.activityFocusUpper,
       'Piernas y core' => context.l10n.activityFocusLower,
       'Rutina de cuerpo completo' => context.l10n.activityFocusFull,
-      _ => focus,
+      'Sin ejercicios compatibles' =>
+        context.l10n.onboardingEmptySessionConflict,
+      _ =>
+        focus
+            .split(', ')
+            .map(
+              (group) => switch (group) {
+                'Pecho' => context.l10n.exerciseGroupChest,
+                'Espalda' => context.l10n.exerciseGroupBack,
+                'Hombros' => context.l10n.exerciseGroupShoulders,
+                'Piernas' || 'Glúteos' => context.l10n.exerciseGroupLegs,
+                'Core' => context.l10n.exerciseGroupCore,
+                _ => group,
+              },
+            )
+            .toSet()
+            .join(', '),
     };
