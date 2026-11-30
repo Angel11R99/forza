@@ -11,12 +11,17 @@ class AppSurfaceCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(AppSpacing.x4),
     this.color,
     this.borderColor,
+    this.expand = false,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
   final Color? borderColor;
+
+  /// Expands to the available width in vertical lists when requested.
+  /// Keep compact or inline cards at their natural width.
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +30,13 @@ class AppSurfaceCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.medium),
       side: BorderSide(color: borderColor ?? colors.divider),
     );
-    return Material(
+    final card = Material(
       color: color ?? colors.surface,
       surfaceTintColor: Colors.transparent,
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
     );
+    return expand ? SizedBox(width: double.infinity, child: card) : card;
   }
 }
