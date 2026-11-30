@@ -148,7 +148,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         ? context.l10n.profileNameTooLong
                         : null,
                   ),
-                  const SizedBox(height: AppSpacing.x1),
+                  const SizedBox(height: AppSpacing.formHelp),
                   Text(
                     context.l10n.profileNameLocalNote,
                     style: Theme.of(context).textTheme.bodySmall,
