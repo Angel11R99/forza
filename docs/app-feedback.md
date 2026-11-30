@@ -25,8 +25,9 @@ Use feedback breve para confirmaciones importantes y errores recuperables. No lo
 use para validaciones de campos, estados que deben permanecer visibles,
 confirmaciones destructivas, información médica o notificaciones del sistema.
 Una acción debe corresponder a una operación real. Las claves de deduplicación
-son opcionales y suprimen repeticiones durante tres segundos. `clear()` permite
-vaciar mensajes en una transición explícita como el cierre de sesión.
+son opcionales y suprimen repeticiones durante tres segundos. `clear()` vacía
+mensajes y claves al cambiar o cerrar la cuenta; el shell raíz escucha la
+identidad y limpia ese estado automáticamente.
 
 Las llamadas reemplazan los avisos en cola para conservar solo el actual y el
 más reciente; un aviso con acción descarta el actual para que Deshacer/Reintentar
