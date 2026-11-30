@@ -2882,6 +2882,7 @@ class _FoodPickerSheet extends StatefulWidget {
 
 class _FoodPickerSheetState extends State<_FoodPickerSheet> {
   final _search = TextEditingController();
+  DietaryPattern? _dietaryFilter;
 
   @override
   void dispose() {
@@ -2891,16 +2892,15 @@ class _FoodPickerSheetState extends State<_FoodPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final query = _search.text.trim().toLowerCase();
+    final query = _search.text.trim();
+    final spanish = Localizations.localeOf(context).languageCode == 'es';
     final foods = widget.foods
-        .where((food) {
-          if (query.isEmpty) return true;
-          return [
-            food.name,
-            food.nameEs,
-            ...food.aliases,
-          ].any((name) => name.toLowerCase().contains(query));
-        })
+        .where(
+          (food) =>
+              food.matches(query) &&
+              (_dietaryFilter == null ||
+                  food.dietaryPatterns.contains(_dietaryFilter)),
+        )
         .toList(growable: false);
     return SafeArea(
       child: Padding(
@@ -2935,6 +2935,29 @@ class _FoodPickerSheetState extends State<_FoodPickerSheet> {
                   prefixIcon: const Icon(Icons.search_rounded),
                 ),
               ),
+              const SizedBox(height: AppSpacing.x1),
+              Wrap(
+                spacing: AppSpacing.x1,
+                runSpacing: AppSpacing.x1,
+                children: [
+                  _dietaryChoice(
+                    label: spanish ? 'Todos' : 'All foods',
+                    value: null,
+                  ),
+                  _dietaryChoice(
+                    label: spanish ? 'Vegetariano' : 'Vegetarian',
+                    value: DietaryPattern.vegetarian,
+                  ),
+                  _dietaryChoice(
+                    label: spanish ? 'Vegano' : 'Vegan',
+                    value: DietaryPattern.vegan,
+                  ),
+                  _dietaryChoice(
+                    label: spanish ? 'Pescetariano' : 'Pescatarian',
+                    value: DietaryPattern.pescatarian,
+                  ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.x2),
               Expanded(
                 child: foods.isEmpty
@@ -2943,9 +2966,6 @@ class _FoodPickerSheetState extends State<_FoodPickerSheet> {
                         itemCount: foods.length,
                         itemBuilder: (context, index) {
                           final food = foods[index];
-                          final spanish =
-                              Localizations.localeOf(context).languageCode ==
-                              'es';
                           return ListTile(
                             minTileHeight: 52,
                             title: Text(spanish ? food.nameEs : food.name),
@@ -2960,6 +2980,15 @@ class _FoodPickerSheetState extends State<_FoodPickerSheet> {
       ),
     );
   }
+
+  Widget _dietaryChoice({
+    required String label,
+    required DietaryPattern? value,
+  }) => ChoiceChip(
+    label: Text(label),
+    selected: _dietaryFilter == value,
+    onSelected: (_) => setState(() => _dietaryFilter = value),
+  );
 }
 
 class _FoodAmountDialog extends StatefulWidget {
