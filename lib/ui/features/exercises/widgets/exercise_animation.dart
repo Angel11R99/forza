@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -202,49 +203,74 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
               : const Color(0xFF111315),
           borderRadius: BorderRadius.circular(6),
         ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ExcludeSemantics(
-              child: isSvg
-                  ? SvgPicture.asset(
-                      frame,
-                      fit: BoxFit.contain,
-                      colorFilter: ColorFilter.mode(
-                        context.appColors.textPrimary,
-                        BlendMode.srcIn,
-                      ),
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        widget.fallbackIcon,
-                        size: 56,
-                        color: context.appColors.textSecondary,
-                      ),
-                    )
-                  : Image.asset(
-                      frame,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        widget.fallbackIcon,
-                        size: 56,
-                        color: context.appColors.textSecondary,
-                      ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final shortestSide = math.min(
+              constraints.maxWidth,
+              constraints.maxHeight,
+            );
+            // Keep a small safe area for SVG paths that extend past their
+            // source viewBox. The outer Stack still bounds any paint overflow.
+            final inset = shortestSide.isFinite
+                ? (shortestSide * 0.04).clamp(2.0, 8.0).toDouble()
+                : 8.0;
+            return Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned.fill(
+                  child: Padding(
+                    padding: EdgeInsets.all(inset),
+                    child: ExcludeSemantics(
+                      child: isSvg
+                          ? SvgPicture.asset(
+                              frame,
+                              fit: BoxFit.contain,
+                              allowDrawingOutsideViewBox: true,
+                              clipBehavior: Clip.none,
+                              colorFilter: ColorFilter.mode(
+                                context.appColors.textPrimary,
+                                BlendMode.srcIn,
+                              ),
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Icon(
+                                    widget.fallbackIcon,
+                                    size: 56,
+                                    color: context.appColors.textSecondary,
+                                  ),
+                            )
+                          : Image.asset(
+                              frame,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Icon(
+                                    widget.fallbackIcon,
+                                    size: 56,
+                                    color: context.appColors.textSecondary,
+                                  ),
+                            ),
                     ),
-            ),
-            if (widget.showControls && !reduceMotion)
-              Positioned(
-                top: 4,
-                right: 4,
-                child: IconButton.filledTonal(
-                  onPressed: _togglePlayback,
-                  tooltip: _paused
-                      ? context.l10n.exerciseAnimationPlay
-                      : context.l10n.exerciseAnimationPause,
-                  icon: Icon(
-                    _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
                   ),
                 ),
-              ),
-          ],
+                if (widget.showControls && !reduceMotion)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton.filledTonal(
+                      onPressed: _togglePlayback,
+                      tooltip: _paused
+                          ? context.l10n.exerciseAnimationPlay
+                          : context.l10n.exerciseAnimationPause,
+                      icon: Icon(
+                        _paused
+                            ? Icons.play_arrow_rounded
+                            : Icons.pause_rounded,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
