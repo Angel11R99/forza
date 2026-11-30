@@ -209,15 +209,11 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
               constraints.maxWidth,
               constraints.maxHeight,
             );
-            // The imported exercise vectors need extra room below their
-            // viewBox. Reserve it inside the bounded surface so those paths
-            // remain visible without painting over neighboring content.
+            // Keep a small, even inset so SVG paint never reaches the card
+            // edge; the asset cleanup removes isolated source marks there.
             final horizontalInset = shortestSide.isFinite
                 ? (shortestSide * 0.04).clamp(2.0, 8.0).toDouble()
                 : 8.0;
-            final bottomInset = shortestSide.isFinite
-                ? (shortestSide * 0.12).clamp(8.0, 24.0).toDouble()
-                : 24.0;
             return Stack(
               fit: StackFit.expand,
               clipBehavior: Clip.hardEdge,
@@ -225,12 +221,7 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
                 Positioned.fill(
                   child: Padding(
                     padding: isSvg
-                        ? EdgeInsets.fromLTRB(
-                            horizontalInset,
-                            horizontalInset,
-                            horizontalInset,
-                            bottomInset,
-                          )
+                        ? EdgeInsets.all(horizontalInset)
                         : EdgeInsets.zero,
                     child: ExcludeSemantics(
                       child: isSvg

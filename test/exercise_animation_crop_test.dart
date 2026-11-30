@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +9,18 @@ import 'package:forza/domain/models/exercise.dart';
 import 'package:forza/ui/features/exercises/widgets/exercise_animation.dart';
 
 void main() {
-  testWidgets('SVG exercise frames have a larger bounded lower safe inset', (
+  test('known stray edge marks are removed from imported exercise frames', () {
+    final dumbbellPress = File('assets/exercise_animations/1700_frame-00.svg')
+        .readAsStringSync();
+    final standingShoulderPress = File(
+      'assets/exercise_animations/0426_frame-00.svg',
+    ).readAsStringSync();
+
+    expect(dumbbellPress, isNot(contains('M3370 50')));
+    expect(standingShoulderPress, isNot(contains('M2367 43')));
+  });
+
+  testWidgets('SVG exercise frames stay inside evenly padded bounds', (
     tester,
   ) async {
     addTearDown(tester.view.resetPhysicalSize);
@@ -71,7 +84,7 @@ void main() {
       expect(pictureRect.height, lessThan(surfaceRect.height));
       final topInset = pictureRect.top - surfaceRect.top;
       final bottomInset = surfaceRect.bottom - pictureRect.bottom;
-      expect(bottomInset, greaterThan(topInset));
+      expect(bottomInset, closeTo(topInset, 1));
       expect(tester.takeException(), isNull);
     }
   });
