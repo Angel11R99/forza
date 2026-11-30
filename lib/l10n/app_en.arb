@@ -1455,6 +1455,15 @@
   "nutritionReviewAdjust": "Preview preference changes",
   "nutritionReviewPreviewTitle": "Plan preview",
   "nutritionReviewPreviewBody": "The preview changes {count} meals in the coming week.",
+  "nutritionReviewPreviewReason": "The proposal reflects these preference changes:",
+  "nutritionReviewChangedGoal": "Goal",
+  "nutritionReviewChangedRegion": "Country or region",
+  "nutritionReviewChangedMealFrequency": "Meals per day",
+  "nutritionReviewChangedDiet": "Dietary pattern",
+  "nutritionReviewChangedRestrictions": "Food restrictions",
+  "nutritionReviewChangedAvailability": "Foods you do not have available",
+  "nutritionReviewChangedCookingTime": "Time available for cooking",
+  "nutritionReviewChangedBudget": "Food budget",
   "@nutritionReviewPreviewBody": {
     "placeholders": {
       "count": {

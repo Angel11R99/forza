@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/localization/localization_extensions.dart';
@@ -186,6 +188,40 @@ class _NutritionReviewPageState extends State<NutritionReviewPage> {
     return changes;
   }
 
+  List<String> _changedPreferenceSummaries(BuildContext context) {
+    final proposal = _proposal;
+    if (proposal == null) return const [];
+    final before = widget.profile.toJson();
+    final after = proposal.toJson();
+    final l10n = context.l10n;
+    const keys = [
+      'goal',
+      'countryCode',
+      'region',
+      'mealsPerDay',
+      'dietaryPattern',
+      'restrictions',
+      'unavailableFoodIds',
+      'kitchenMinutes',
+      'budget',
+    ];
+    return [
+      for (final key in keys)
+        if (jsonEncode(before[key]) != jsonEncode(after[key]))
+          switch (key) {
+            'goal' => l10n.nutritionReviewChangedGoal,
+            'countryCode' || 'region' => l10n.nutritionReviewChangedRegion,
+            'mealsPerDay' => l10n.nutritionReviewChangedMealFrequency,
+            'dietaryPattern' => l10n.nutritionReviewChangedDiet,
+            'restrictions' => l10n.nutritionReviewChangedRestrictions,
+            'unavailableFoodIds' => l10n.nutritionReviewChangedAvailability,
+            'kitchenMinutes' => l10n.nutritionReviewChangedCookingTime,
+            'budget' => l10n.nutritionReviewChangedBudget,
+            _ => '',
+          },
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -267,6 +303,20 @@ class _NutritionReviewPageState extends State<NutritionReviewPage> {
                     const SizedBox(height: AppSpacing.x1),
                     if (preview != null) ...[
                       Text(l10n.nutritionReviewPreviewBody(_changedMeals())),
+                      if (_changedPreferenceSummaries(context).isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.x2),
+                        Text(
+                          l10n.nutritionReviewPreviewReason,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: AppSpacing.x1),
+                        for (final preference
+                            in _changedPreferenceSummaries(context))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: AppSpacing.x1),
+                            child: Text('• $preference'),
+                          ),
+                      ],
                       const SizedBox(height: AppSpacing.x1),
                       for (final change in _changedMealSummaries().take(5))
                         Padding(

@@ -6848,6 +6848,60 @@ abstract class AppLocalizations {
   /// **'The preview changes {count} meals in the coming week.'**
   String nutritionReviewPreviewBody(int count);
 
+  /// No description provided for @nutritionReviewPreviewReason.
+  ///
+  /// In en, this message translates to:
+  /// **'The proposal reflects these preference changes:'**
+  String get nutritionReviewPreviewReason;
+
+  /// No description provided for @nutritionReviewChangedGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get nutritionReviewChangedGoal;
+
+  /// No description provided for @nutritionReviewChangedRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Country or region'**
+  String get nutritionReviewChangedRegion;
+
+  /// No description provided for @nutritionReviewChangedMealFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals per day'**
+  String get nutritionReviewChangedMealFrequency;
+
+  /// No description provided for @nutritionReviewChangedDiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary pattern'**
+  String get nutritionReviewChangedDiet;
+
+  /// No description provided for @nutritionReviewChangedRestrictions.
+  ///
+  /// In en, this message translates to:
+  /// **'Food restrictions'**
+  String get nutritionReviewChangedRestrictions;
+
+  /// No description provided for @nutritionReviewChangedAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods you do not have available'**
+  String get nutritionReviewChangedAvailability;
+
+  /// No description provided for @nutritionReviewChangedCookingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time available for cooking'**
+  String get nutritionReviewChangedCookingTime;
+
+  /// No description provided for @nutritionReviewChangedBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Food budget'**
+  String get nutritionReviewChangedBudget;
+
   /// No description provided for @nutritionReviewPreviewSafety.
   ///
   /// In en, this message translates to:
