@@ -92,6 +92,25 @@ class MealPlanSwapPreview {
 class NutritionWeekPlanner {
   const NutritionWeekPlanner();
 
+  /// Returns catalog foods that can replace [foodId] without relaxing the
+  /// profile's dietary, allergy, intolerance, exclusion, or access rules.
+  List<NutritionCatalogFood> equivalentAllowedAlternatives({
+    required String foodId,
+    required NutritionCatalog catalog,
+    required NutritionProfile profile,
+  }) {
+    final food = _findFood(catalog, foodId);
+    if (food == null) return const [];
+    return List.unmodifiable(
+      catalog.foods.where(
+        (candidate) =>
+            candidate.id != foodId &&
+            _foodAllowed(candidate, profile) &&
+            _isEquivalentFood(food, candidate),
+      ),
+    );
+  }
+
   /// Keeps prior days intact when a user regenerates the remaining week.
   /// Returns null when the two plans are not the same seven-day plan.
   NutritionWeekPlan? regenerateFutureDays({

@@ -254,6 +254,79 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
     }
   }
 
+  Future<void> _replaceUnavailableIngredient(
+    PlannedMeal meal,
+    PlannedIngredient ingredient,
+  ) async {
+    final profile = _profile;
+    final catalog = _catalog;
+    final plan = _plan;
+    if (profile == null || catalog == null || plan == null) return;
+    final planner = const NutritionWeekPlanner();
+    final alternatives = planner.equivalentAllowedAlternatives(
+      foodId: ingredient.foodId,
+      catalog: catalog,
+      profile: profile,
+    );
+    final updatedProfile = _profileWithoutFood(profile, ingredient.foodId);
+    if (alternatives.isEmpty) {
+      try {
+        await widget.profileRepository.saveNutritionProfile(updatedProfile);
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final weekStart = today.subtract(Duration(days: today.weekday - 1));
+        final regenerated = _generatePlan(
+          updatedProfile,
+          catalog,
+          _privateRecipes,
+          now,
+          weekStart,
+        );
+        if (!mounted) return;
+        setState(() {
+          _profile = updatedProfile;
+          _plan = regenerated.plan;
+        });
+      } on Object {
+        if (mounted) AppFeedback.error(context.l10n.nutritionProfileSaveError);
+        return;
+      }
+      AppFeedback.error(context.l10n.nutritionNoSubstitutes);
+      return;
+    }
+    final replacementId = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _FoodSubstitutionSheet(foods: alternatives),
+    );
+    if (!mounted || replacementId == null) return;
+
+    final preview = planner.previewIngredientSwap(
+      plan: plan,
+      mealId: meal.id,
+      currentFoodId: ingredient.foodId,
+      replacementFoodId: replacementId,
+      catalog: catalog,
+      profile: updatedProfile,
+    );
+    if (preview.status != MealPlanSwapStatus.previewReady ||
+        preview.plan == null) {
+      AppFeedback.error(context.l10n.nutritionNoSubstitutes);
+      return;
+    }
+    try {
+      await widget.profileRepository.saveNutritionProfile(updatedProfile);
+      if (!mounted) return;
+      setState(() {
+        _profile = updatedProfile;
+        _plan = preview.plan;
+      });
+      AppFeedback.success(context.l10n.nutritionSubstituteSaved);
+    } on Object {
+      if (mounted) AppFeedback.error(context.l10n.nutritionProfileSaveError);
+    }
+  }
+
   Future<void> _addFood() async {
     final catalog = _catalog;
     if (catalog == null) return;
@@ -713,6 +786,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
                   hideCalorieMetrics: _profile!.hideCalorieMetrics,
                   entries: _entries,
                   onToggleConsumed: _togglePlannedMeal,
+                  onIngredientUnavailable: _replaceUnavailableIngredient,
                   onAdjustEntry: _adjustEntry,
                   onDeleteEntry: _deleteEntry,
                   onAddFood: _addFood,
@@ -725,6 +799,7 @@ class _NutritionHomePageState extends State<NutritionHomePage> {
                   plan: plan,
                   catalog: _catalog!,
                   hideCalorieMetrics: _profile!.hideCalorieMetrics,
+                  onIngredientUnavailable: _replaceUnavailableIngredient,
                 ),
                 _RecipesTab(
                   catalog: _catalog!,
@@ -899,6 +974,7 @@ class _TodayTab extends StatelessWidget {
     required this.hideCalorieMetrics,
     required this.entries,
     required this.onToggleConsumed,
+    required this.onIngredientUnavailable,
     required this.onAdjustEntry,
     required this.onDeleteEntry,
     required this.onAddFood,
@@ -913,6 +989,8 @@ class _TodayTab extends StatelessWidget {
   final bool hideCalorieMetrics;
   final List<MealEntry> entries;
   final Future<void> Function(PlannedMeal meal, bool consumed) onToggleConsumed;
+  final Future<void> Function(PlannedMeal meal, PlannedIngredient ingredient)
+  onIngredientUnavailable;
   final ValueChanged<MealEntry> onAdjustEntry;
   final ValueChanged<MealEntry> onDeleteEntry;
   final VoidCallback onAddFood;
@@ -1002,6 +1080,8 @@ class _TodayTab extends StatelessWidget {
             ),
             onConsumedChanged: (value) =>
                 onToggleConsumed(day.meals[index], value),
+            onIngredientUnavailable: (ingredient) =>
+                onIngredientUnavailable(day.meals[index], ingredient),
             onAdjust:
                 entries
                         .where(
@@ -1702,11 +1782,14 @@ class _WeekTab extends StatelessWidget {
     required this.plan,
     required this.catalog,
     required this.hideCalorieMetrics,
+    required this.onIngredientUnavailable,
   });
 
   final NutritionWeekPlan plan;
   final NutritionCatalog catalog;
   final bool hideCalorieMetrics;
+  final Future<void> Function(PlannedMeal meal, PlannedIngredient ingredient)
+  onIngredientUnavailable;
 
   @override
   Widget build(BuildContext context) => ListView.builder(
@@ -1733,6 +1816,8 @@ class _WeekTab extends StatelessWidget {
                   meal: meal,
                   catalog: catalog,
                   hideCalorieMetrics: hideCalorieMetrics,
+                  onIngredientUnavailable: (ingredient) =>
+                      onIngredientUnavailable(meal, ingredient),
                 ),
               ),
           ],
@@ -2804,6 +2889,7 @@ class _MealCard extends StatelessWidget {
     this.consumed = false,
     this.onConsumedChanged,
     this.onAdjust,
+    this.onIngredientUnavailable,
   });
 
   final PlannedMeal meal;
@@ -2812,6 +2898,7 @@ class _MealCard extends StatelessWidget {
   final bool consumed;
   final ValueChanged<bool>? onConsumedChanged;
   final VoidCallback? onAdjust;
+  final ValueChanged<PlannedIngredient>? onIngredientUnavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -2833,14 +2920,26 @@ class _MealCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpacing.x2),
-          for (final ingredient in meal.ingredients)
+          for (final ingredient in meal.ingredients) ...[
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.x1),
-              child: Text(
-                '${_foodName(context, ingredient.foodId, catalog)} · ${_formatGrams(ingredient.grams)} g',
-                style: Theme.of(context).textTheme.bodyMedium,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${_foodName(context, ingredient.foodId, catalog)} · ${_formatGrams(ingredient.grams)} g',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                  if (onIngredientUnavailable != null)
+                    TextButton(
+                      onPressed: () => onIngredientUnavailable!(ingredient),
+                      child: Text(context.l10n.nutritionIngredientUnavailable),
+                    ),
+                ],
               ),
             ),
+          ],
           if (onConsumedChanged != null) ...[
             const SizedBox(height: AppSpacing.x2),
             CheckboxListTile(
@@ -2869,6 +2968,50 @@ class _MealCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _FoodSubstitutionSheet extends StatelessWidget {
+  const _FoodSubstitutionSheet({required this.foods});
+
+  final List<NutritionCatalogFood> foods;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.x4),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.55,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.l10n.nutritionChooseSubstitute,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: AppSpacing.x2),
+            Expanded(
+              child: ListView.builder(
+                itemCount: foods.length,
+                itemBuilder: (context, index) {
+                  final food = foods[index];
+                  final name =
+                      Localizations.localeOf(context).languageCode == 'es'
+                      ? food.nameEs
+                      : food.name;
+                  return ListTile(
+                    minTileHeight: 48,
+                    title: Text(name),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).pop(food.id),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _FoodPickerSheet extends StatefulWidget {
@@ -3177,6 +3320,27 @@ String _localizedRecipe(BuildContext context, PlannedMeal meal) =>
     Localizations.localeOf(context).languageCode == 'es'
     ? meal.titleEs
     : meal.titleEn;
+
+NutritionProfile _profileWithoutFood(NutritionProfile profile, String foodId) =>
+    NutritionProfile(
+      id: profile.id,
+      version: profile.version + 1,
+      updatedAt: DateTime.now().toUtc(),
+      goal: profile.goal,
+      ageYears: profile.ageYears,
+      heightCm: profile.heightCm,
+      bodyType: profile.bodyType,
+      countryCode: profile.countryCode,
+      region: profile.region,
+      mealsPerDay: profile.mealsPerDay,
+      dietaryPattern: profile.dietaryPattern,
+      restrictions: profile.restrictions,
+      unavailableFoodIds: {...profile.unavailableFoodIds, foodId}.toList()
+        ..sort(),
+      kitchenMinutes: profile.kitchenMinutes,
+      budget: profile.budget,
+      hideCalorieMetrics: profile.hideCalorieMetrics,
+    );
 
 String _foodName(BuildContext context, String id, NutritionCatalog? catalog) {
   if (catalog == null) return id;

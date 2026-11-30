@@ -1934,6 +1934,30 @@ abstract class AppLocalizations {
   /// **'Mark foods you cannot usually access. Future plans will avoid them; availability is not guaranteed by this list.'**
   String get nutritionProfileUnavailableHint;
 
+  /// No description provided for @nutritionIngredientUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t get this'**
+  String get nutritionIngredientUnavailable;
+
+  /// No description provided for @nutritionChooseSubstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a compatible substitute'**
+  String get nutritionChooseSubstitute;
+
+  /// No description provided for @nutritionNoSubstitutes.
+  ///
+  /// In en, this message translates to:
+  /// **'No compatible substitutes are available for this food.'**
+  String get nutritionNoSubstitutes;
+
+  /// No description provided for @nutritionSubstituteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitute applied; future plans will avoid this food.'**
+  String get nutritionSubstituteSaved;
+
   /// No description provided for @nutritionProfileListHint.
   ///
   /// In en, this message translates to:

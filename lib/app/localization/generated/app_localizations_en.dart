@@ -1093,6 +1093,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mark foods you cannot usually access. Future plans will avoid them; availability is not guaranteed by this list.';
 
   @override
+  String get nutritionIngredientUnavailable => 'I can\'t get this';
+
+  @override
+  String get nutritionChooseSubstitute => 'Choose a compatible substitute';
+
+  @override
+  String get nutritionNoSubstitutes =>
+      'No compatible substitutes are available for this food.';
+
+  @override
+  String get nutritionSubstituteSaved =>
+      'Substitute applied; future plans will avoid this food.';
+
+  @override
   String get nutritionProfileListHint =>
       'Optional · separate items with commas; review food labels every time';
 
