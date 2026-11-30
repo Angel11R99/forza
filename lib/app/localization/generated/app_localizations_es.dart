@@ -3948,6 +3948,35 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get nutritionReviewPreviewReason =>
+      'La propuesta refleja estos cambios de tus preferencias:';
+
+  @override
+  String get nutritionReviewChangedGoal => 'Objetivo';
+
+  @override
+  String get nutritionReviewChangedRegion => 'País o región';
+
+  @override
+  String get nutritionReviewChangedMealFrequency => 'Comidas al día';
+
+  @override
+  String get nutritionReviewChangedDiet => 'Patrón alimentario';
+
+  @override
+  String get nutritionReviewChangedRestrictions => 'Restricciones alimentarias';
+
+  @override
+  String get nutritionReviewChangedAvailability =>
+      'Alimentos que no tienes disponibles';
+
+  @override
+  String get nutritionReviewChangedCookingTime => 'Tiempo para cocinar';
+
+  @override
+  String get nutritionReviewChangedBudget => 'Presupuesto de alimentos';
+
+  @override
   String get nutritionReviewPreviewSafety =>
       'Esta es una propuesta de menú, no una prescripción nutricional. El plan actual y tu historial siguen intactos hasta que aceptes.';
 

@@ -1455,6 +1455,15 @@
   "nutritionReviewAdjust": "Previsualizar cambios de preferencias",
   "nutritionReviewPreviewTitle": "Vista previa del plan",
   "nutritionReviewPreviewBody": "La vista previa cambia {count} comidas de la próxima semana.",
+  "nutritionReviewPreviewReason": "La propuesta refleja estos cambios de tus preferencias:",
+  "nutritionReviewChangedGoal": "Objetivo",
+  "nutritionReviewChangedRegion": "País o región",
+  "nutritionReviewChangedMealFrequency": "Comidas al día",
+  "nutritionReviewChangedDiet": "Patrón alimentario",
+  "nutritionReviewChangedRestrictions": "Restricciones alimentarias",
+  "nutritionReviewChangedAvailability": "Alimentos que no tienes disponibles",
+  "nutritionReviewChangedCookingTime": "Tiempo para cocinar",
+  "nutritionReviewChangedBudget": "Presupuesto de alimentos",
   "@nutritionReviewPreviewBody": {
     "placeholders": {
       "count": {
