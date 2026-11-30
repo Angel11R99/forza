@@ -2210,6 +2210,66 @@ abstract class AppLocalizations {
   /// **'Reminder time'**
   String get profileReminderTime;
 
+  /// No description provided for @profileNutritionReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition reminders'**
+  String get profileNutritionReminders;
+
+  /// No description provided for @profileNutritionRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional local reminders for a meal or a drink. Your device may delay or suppress notifications.'**
+  String get profileNutritionRemindersDescription;
+
+  /// No description provided for @profileNutritionReminderNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification will not mention what you ate or drank. Delivery is not guaranteed.'**
+  String get profileNutritionReminderNotice;
+
+  /// No description provided for @profileMealReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal reminder'**
+  String get profileMealReminders;
+
+  /// No description provided for @profileHydrationReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Hydration reminder'**
+  String get profileHydrationReminders;
+
+  /// No description provided for @profileReminderDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat on'**
+  String get profileReminderDays;
+
+  /// No description provided for @nutritionMealReminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FORZA · meal reminder'**
+  String get nutritionMealReminderNotificationTitle;
+
+  /// No description provided for @nutritionMealReminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If it helps, take a moment to log a meal.'**
+  String get nutritionMealReminderNotificationBody;
+
+  /// No description provided for @nutritionHydrationReminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FORZA · hydration reminder'**
+  String get nutritionHydrationReminderNotificationTitle;
+
+  /// No description provided for @nutritionHydrationReminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If it helps, you can log a drink.'**
+  String get nutritionHydrationReminderNotificationBody;
+
   /// No description provided for @profileWeeklySummary.
   ///
   /// In en, this message translates to:

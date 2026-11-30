@@ -27,14 +27,22 @@ class WorkoutReminderRepository {
   WorkoutReminderRepository({
     LocalNotificationService? notifications,
     DeviceTimeZoneProvider? timeZoneProvider,
-  }) : _notifications = notifications ?? FlutterLocalNotificationService(),
-       _timeZoneProvider = timeZoneProvider ?? PlatformDeviceTimeZoneProvider();
+    void Function(String? payload)? onNotificationTap,
+  }) : _notifications =
+           notifications ??
+           FlutterLocalNotificationService(
+             onNotificationTap: onNotificationTap,
+           ),
+       _timeZoneProvider = timeZoneProvider ?? PlatformDeviceTimeZoneProvider(),
+       _onNotificationTap = onNotificationTap;
 
   static const _payloadPrefix = 'forza:workout:';
+  static const _nutritionPayloadPrefix = 'forza:nutrition:';
   static const _maximumScheduledReminders = 50;
 
   final LocalNotificationService _notifications;
   final DeviceTimeZoneProvider _timeZoneProvider;
+  final void Function(String? payload)? _onNotificationTap;
   Future<void> _pendingOperation = Future<void>.value();
   bool _initialized = false;
 
@@ -48,6 +56,10 @@ class WorkoutReminderRepository {
     required List<ScheduledTrainingSession> sessions,
     required String title,
     required String body,
+    String mealTitle = 'FORZA · meal reminder',
+    String mealBody = 'If it helps, take a moment to log a meal.',
+    String hydrationTitle = 'FORZA · hydration reminder',
+    String hydrationBody = 'If it helps, you can log a drink.',
     DateTime? now,
   }) {
     final operation = _pendingOperation.then(
@@ -56,6 +68,10 @@ class WorkoutReminderRepository {
         sessions: sessions,
         title: title,
         body: body,
+        mealTitle: mealTitle,
+        mealBody: mealBody,
+        hydrationTitle: hydrationTitle,
+        hydrationBody: hydrationBody,
         now: now ?? DateTime.now(),
       ),
     );
@@ -68,48 +84,120 @@ class WorkoutReminderRepository {
     required List<ScheduledTrainingSession> sessions,
     required String title,
     required String body,
+    required String mealTitle,
+    required String mealBody,
+    required String hydrationTitle,
+    required String hydrationBody,
     required DateTime now,
   }) async {
     await _ensureInitialized();
     await _cancelManagedNotifications();
-    if (!settings.workoutReminders ||
-        !await _notifications.notificationsEnabled()) {
+    await _cancelNutritionNotifications();
+    if (!settings.workoutReminders &&
+        !settings.mealReminders &&
+        !settings.hydrationReminders)
       return;
-    }
+    if (!await _notifications.notificationsEnabled()) return;
 
     final location = await _timeZoneProvider.getLocalLocation();
     final localNow = tz.TZDateTime.from(now, location);
-    final upcoming =
-        sessions.where((session) => session.status == 'pending').toList()..sort(
-          (left, right) => left.scheduledDate.compareTo(right.scheduledDate),
-        );
-    var scheduledCount = 0;
     try {
-      for (final session in upcoming) {
-        final date = session.scheduledDate;
-        final scheduled = tz.TZDateTime(
-          location,
-          date.year,
-          date.month,
-          date.day,
-          settings.reminderHour,
-          settings.reminderMinute,
+      if (settings.workoutReminders) {
+        final upcoming =
+            sessions.where((session) => session.status == 'pending').toList()
+              ..sort(
+                (left, right) =>
+                    left.scheduledDate.compareTo(right.scheduledDate),
+              );
+        var scheduledCount = 0;
+        for (final session in upcoming) {
+          final date = session.scheduledDate;
+          final scheduled = tz.TZDateTime(
+            location,
+            date.year,
+            date.month,
+            date.day,
+            settings.reminderHour,
+            settings.reminderMinute,
+          );
+          if (!scheduled.isAfter(localNow)) continue;
+          final dateKey = _dateKey(date);
+          await _notifications.schedule(
+            id: int.parse(dateKey.replaceAll('-', '')),
+            scheduledDate: scheduled,
+            title: title,
+            body: body,
+            payload: '$_payloadPrefix$dateKey',
+          );
+          scheduledCount++;
+          if (scheduledCount == _maximumScheduledReminders) break;
+        }
+      }
+      if (settings.mealReminders) {
+        await _scheduleNutritionType(
+          type: 1,
+          timeHour: settings.mealReminderHour,
+          timeMinute: settings.mealReminderMinute,
+          settings: settings,
+          localNow: localNow,
+          title: mealTitle,
+          body: mealBody,
         );
-        if (!scheduled.isAfter(localNow)) continue;
-        final dateKey = _dateKey(date);
-        await _notifications.schedule(
-          id: int.parse(dateKey.replaceAll('-', '')),
-          scheduledDate: scheduled,
-          title: title,
-          body: body,
-          payload: '$_payloadPrefix$dateKey',
+      }
+      if (settings.hydrationReminders) {
+        await _scheduleNutritionType(
+          type: 2,
+          timeHour: settings.hydrationReminderHour,
+          timeMinute: settings.hydrationReminderMinute,
+          settings: settings,
+          localNow: localNow,
+          title: hydrationTitle,
+          body: hydrationBody,
         );
-        scheduledCount++;
-        if (scheduledCount == _maximumScheduledReminders) break;
       }
     } on Object {
       await _cancelManagedNotifications();
+      await _cancelNutritionNotifications();
       rethrow;
+    }
+  }
+
+  Future<void> _scheduleNutritionType({
+    required int type,
+    required int timeHour,
+    required int timeMinute,
+    required NotificationSettings settings,
+    required tz.TZDateTime localNow,
+    required String title,
+    required String body,
+  }) async {
+    for (var offset = 0; offset < 8; offset++) {
+      final date = tz.TZDateTime(
+        localNow.location,
+        localNow.year,
+        localNow.month,
+        localNow.day + offset,
+      );
+      if (!settings.reminderDays.contains(date.weekday)) continue;
+      final scheduled = tz.TZDateTime(
+        localNow.location,
+        date.year,
+        date.month,
+        date.day,
+        timeHour,
+        timeMinute,
+      );
+      if (!scheduled.isAfter(localNow)) continue;
+      final dateKey = _dateKey(date);
+      final dayNumber = date.difference(DateTime(1970)).inDays % 10000;
+      await _notifications.schedule(
+        id: 1500000000 + type * 10000 + dayNumber,
+        scheduledDate: scheduled,
+        title: title,
+        body: body,
+        payload:
+            '$_nutritionPayloadPrefix${type == 1 ? 'meal' : 'hydration'}:$dateKey',
+      );
     }
   }
 
@@ -120,9 +208,17 @@ class WorkoutReminderRepository {
   }
 
   Future<void> _cancelManagedNotifications() async {
+    await _cancelPrefix(_payloadPrefix);
+  }
+
+  Future<void> _cancelNutritionNotifications() async {
+    await _cancelPrefix(_nutritionPayloadPrefix);
+  }
+
+  Future<void> _cancelPrefix(String prefix) async {
     final pending = await _notifications.pendingNotifications();
     for (final notification in pending) {
-      if (notification.payload?.startsWith(_payloadPrefix) ?? false) {
+      if (notification.payload?.startsWith(prefix) ?? false) {
         await _notifications.cancel(notification.id);
       }
     }

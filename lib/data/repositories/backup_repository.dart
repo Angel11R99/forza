@@ -1017,13 +1017,42 @@ class BackupRepository {
     final enabled = json['workoutReminders'];
     final hour = json['reminderHour'];
     final minute = json['reminderMinute'];
+    final mealReminders = json['mealReminders'] ?? false;
+    final mealHour = json['mealReminderHour'] ?? 12;
+    final mealMinute = json['mealReminderMinute'] ?? 30;
+    final hydrationReminders = json['hydrationReminders'] ?? false;
+    final hydrationHour = json['hydrationReminderHour'] ?? 10;
+    final hydrationMinute = json['hydrationReminderMinute'] ?? 0;
+    final rawDays = json['reminderDays'];
+    final days = rawDays == null
+        ? const {1, 2, 3, 4, 5, 6, 7}
+        : rawDays is List
+        ? rawDays.whereType<int>().toSet()
+        : <int>{};
     if (enabled is! bool ||
         hour is! int ||
         hour < 0 ||
         hour > 23 ||
         minute is! int ||
         minute < 0 ||
-        minute > 59) {
+        minute > 59 ||
+        mealReminders is! bool ||
+        mealHour is! int ||
+        mealHour < 0 ||
+        mealHour > 23 ||
+        mealMinute is! int ||
+        mealMinute < 0 ||
+        mealMinute > 59 ||
+        hydrationReminders is! bool ||
+        hydrationHour is! int ||
+        hydrationHour < 0 ||
+        hydrationHour > 23 ||
+        hydrationMinute is! int ||
+        hydrationMinute < 0 ||
+        hydrationMinute > 59 ||
+        (rawDays != null && rawDays is! List) ||
+        (rawDays != null && days.length != (rawDays as List).length) ||
+        days.any((day) => day < 1 || day > 7)) {
       throw const FormatException(
         'Los ajustes de notificaciones no son válidos.',
       );
@@ -1032,6 +1061,13 @@ class BackupRepository {
       workoutReminders: enabled,
       reminderHour: hour,
       reminderMinute: minute,
+      mealReminders: mealReminders,
+      mealReminderHour: mealHour,
+      mealReminderMinute: mealMinute,
+      hydrationReminders: hydrationReminders,
+      hydrationReminderHour: hydrationHour,
+      hydrationReminderMinute: hydrationMinute,
+      reminderDays: Set.unmodifiable(days),
     );
   }
 
@@ -1064,6 +1100,13 @@ class BackupRepository {
     'workoutReminders': settings.workoutReminders,
     'reminderHour': settings.reminderHour,
     'reminderMinute': settings.reminderMinute,
+    'mealReminders': settings.mealReminders,
+    'mealReminderHour': settings.mealReminderHour,
+    'mealReminderMinute': settings.mealReminderMinute,
+    'hydrationReminders': settings.hydrationReminders,
+    'hydrationReminderHour': settings.hydrationReminderHour,
+    'hydrationReminderMinute': settings.hydrationReminderMinute,
+    'reminderDays': settings.reminderDays.toList()..sort(),
   };
 
   static Map<String, Object?> _privacySettingsToJson(

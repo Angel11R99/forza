@@ -49,11 +49,25 @@ class NotificationSettings {
     this.workoutReminders = false,
     this.reminderHour = 18,
     this.reminderMinute = 0,
+    this.mealReminders = false,
+    this.mealReminderHour = 12,
+    this.mealReminderMinute = 30,
+    this.hydrationReminders = false,
+    this.hydrationReminderHour = 10,
+    this.hydrationReminderMinute = 0,
+    this.reminderDays = const {1, 2, 3, 4, 5, 6, 7},
   });
 
   final bool workoutReminders;
   final int reminderHour;
   final int reminderMinute;
+  final bool mealReminders;
+  final int mealReminderHour;
+  final int mealReminderMinute;
+  final bool hydrationReminders;
+  final int hydrationReminderHour;
+  final int hydrationReminderMinute;
+  final Set<int> reminderDays;
 }
 
 class PrivacySettings {
