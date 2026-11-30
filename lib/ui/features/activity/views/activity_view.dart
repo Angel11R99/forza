@@ -18,6 +18,7 @@ import '../../../../domain/models/workout_record.dart';
 import '../../../../data/repositories/workout_log_repository.dart';
 import '../../../../domain/models/scheduled_training_session.dart';
 import '../../../../app/localization/localization_extensions.dart';
+import '../../../core/feedback/app_feedback.dart';
 import 'reschedule_session_page.dart';
 
 class ActivityView extends StatefulWidget {
@@ -114,8 +115,9 @@ class _ActivityViewState extends State<ActivityView> {
     final moved = await widget.onRescheduleSession(source, target);
     if (!mounted) return;
     if (!moved) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.activityRescheduleConflict)),
+      AppFeedback.warning(
+        context.l10n.activityRescheduleConflict,
+        deduplicationKey: 'activity-reschedule-conflict',
       );
       return;
     }
@@ -124,16 +126,9 @@ class _ActivityViewState extends State<ActivityView> {
       _visibleMonth = DateTime(target.year, target.month);
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          context.l10n.activityRescheduled(
-            _formatDate(
-              target,
-              Localizations.localeOf(context).toLanguageTag(),
-            ),
-          ),
-        ),
+    AppFeedback.success(
+      context.l10n.activityRescheduled(
+        _formatDate(target, Localizations.localeOf(context).toLanguageTag()),
       ),
     );
   }
@@ -206,8 +201,9 @@ class _ActivityViewState extends State<ActivityView> {
     if (!mounted || !confirmed) return;
     final skipped = await widget.onSkipSession(_dateOnly(_selectedDate));
     if (!mounted || !skipped) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.activitySessionSkipped)),
+    AppFeedback.info(
+      context.l10n.activitySessionSkipped,
+      deduplicationKey: 'activity-session-skipped',
     );
   }
 
@@ -234,8 +230,10 @@ class _ActivityViewState extends State<ActivityView> {
   Future<void> _undoSkipSession() async {
     final restored = await widget.onUndoSkipSession(_dateOnly(_selectedDate));
     if (!mounted || !restored) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.activitySkipUndone)));
+    AppFeedback.success(
+      context.l10n.activitySkipUndone,
+      deduplicationKey: 'activity-skip-undone',
+    );
   }
 
   @override
